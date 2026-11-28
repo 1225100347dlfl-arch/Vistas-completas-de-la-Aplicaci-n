@@ -1,0 +1,10 @@
+{
+  "SUPABASE_URL": "https://TU-PROYECTO-DE-PRUEBAS.supabase.co",
+  "SUPABASE_ANON_KEY": "TU_CLAVE_PUBLICA",
+  "CLIENTE1_CORREO": "cliente1@ejemplo.com",
+  "CLIENTE1_PASS": "contraseña",
+  "CLIENTE2_CORREO": "cliente2@ejemplo.com",
+  "CLIENTE2_PASS": "contraseña",
+  "EMPLEADO_CORREO": "empleado@ejemplo.com",
+  "EMPLEADO_PASS": "contraseña"
+}
