@@ -1,0 +1,29 @@
+# Configuración para Supabase CLI (supabase start / supabase functions deploy).
+project_id = "lavaya"
+
+[api]
+schemas = ["public"]
+
+[auth]
+site_url = "io.lavaya.app://login-callback"
+additional_redirect_urls = ["io.lavaya.app://login-callback", "io.lavaya.app://reset-password"]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+
+[storage]
+file_size_limit = "10MiB"
+
+[functions.enviar-push]
+verify_jwt = false
+
+[functions.admin-usuarios]
+verify_jwt = false  # la función valida es_admin() por su cuenta
+
+[functions.crear-pago]
+verify_jwt = false  # valida al cliente con datos_pago_en_linea() usando su JWT
+
+[functions.webhook-pago]
+verify_jwt = false  # PayPal regresa aquí; cada cobro se verifica con la API de PayPal
