@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo el fondo de marca, sin logotipo: la única pantalla de carga que se
+     ve es la de la lavadora animada (Flutter), sin destello blanco. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/fondo_splash" />
+</layer-list>
