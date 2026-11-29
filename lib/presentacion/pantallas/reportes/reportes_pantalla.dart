@@ -11,6 +11,7 @@ import '../../../dominio/reglas/estados_pedido.dart';
 import '../../../dominio/repositorios/repositorios.dart';
 import '../../../servicios/exportar_reporte.dart';
 import '../../componentes/componentes.dart';
+import '../../componentes/estrellas.dart';
 import '../../componentes/graficas.dart';
 import '../../proveedores/base.dart';
 import '../../proveedores/datos.dart';
@@ -386,8 +387,7 @@ class _SeccionSatisfaccion extends StatelessWidget {
           Row(children: [
             Text(s.promedio?.toStringAsFixed(1) ?? '—', style: context.textos.headlineMedium),
             const SizedBox(width: 8),
-            for (var i = 1; i <= 5; i++)
-              Icon(i <= (s.promedio ?? 0).round() ? Ic.star : Ic.starOutline, color: context.colores.estrella),
+            EstrellasFijas((s.promedio ?? 0).toDouble(), tamano: 22),
             const Spacer(),
             Text('${s.total} calificación(es)'),
           ]),

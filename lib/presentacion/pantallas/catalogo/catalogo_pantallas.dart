@@ -10,6 +10,7 @@ import '../../../dominio/entidades/reparto.dart';
 import '../../../dominio/entidades/servicio.dart';
 import '../../../dominio/reglas/nivel_rol.dart';
 import '../../componentes/componentes.dart';
+import '../../componentes/estrellas.dart';
 import '../../componentes/seguimiento_pedido.dart';
 import '../../proveedores/base.dart';
 import '../../proveedores/datos.dart';
@@ -298,6 +299,9 @@ class CalificacionesPantalla extends ConsumerWidget {
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                           Text('${promedio.toStringAsFixed(1)} de 5', style: context.textos.headlineSmall),
+                          const SizedBox(height: 4),
+                          EstrellasFijas(promedio, tamano: 22),
+                          const SizedBox(height: 4),
                           Text('Promedio de las últimas ${items.length} calificaciones',
                               style: context.textos.bodySmall?.copyWith(color: context.colores.neutro)),
                         ]),
@@ -343,11 +347,5 @@ class Estrellas extends StatelessWidget {
   final double tamano;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-        label: '$valor de 5 estrellas',
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          for (var i = 1; i <= 5; i++)
-            Icon(i <= valor ? Ic.star : Ic.starOutline, size: tamano, color: context.colores.estrella),
-        ]),
-      );
+  Widget build(BuildContext context) => EstrellasFijas(valor.toDouble(), tamano: tamano);
 }

@@ -15,6 +15,7 @@ import '../../../dominio/entidades/servicio.dart';
 import '../../../dominio/reglas/estados_pedido.dart';
 import '../../../dominio/reglas/nivel_rol.dart';
 import '../../componentes/componentes.dart';
+import '../../componentes/estrellas.dart';
 import '../../componentes/seguimiento_pedido.dart';
 import '../../../servicios/comprobante_pedido.dart';
 import '../../proveedores/base.dart';
@@ -75,6 +76,11 @@ class _Contenido extends ConsumerWidget {
       ],
       _Archivos(pedido: pedido, perfil: perfil, esDueno: _esDueno, puedeOperar: _puedeOperar),
     ];
+    // Al entregarse, la calificación va hasta arriba para que el cliente la vea
+    // sin tener que bajar por toda la pantalla.
+    final calificacion = pedido.estado == EstadoPedido.entregado && (_esDueno || _esPersonal)
+        ? _Calificacion(key: ValueKey('calificacion-${pedido.id}'), pedido: pedido, esDueno: _esDueno)
+        : null;
     final columnaLateral = <Widget>[
       historial.when(
         skipLoadingOnRefresh: true,
@@ -86,10 +92,6 @@ class _Contenido extends ConsumerWidget {
       const SizedBox(height: 12),
       if (!pedido.estado.esFinal && pedido.estado != EstadoPedido.borrador) ...[
         _Estimacion(pedidoId: pedido.id, confirmada: pedido.fechaEntregaConfirmada),
-        const SizedBox(height: 12),
-      ],
-      if (pedido.estado == EstadoPedido.entregado && (_esDueno || _esPersonal)) ...[
-        _Calificacion(pedido: pedido, esDueno: _esDueno),
         const SizedBox(height: 12),
       ],
       if (pedido.estado != EstadoPedido.borrador) ...[
@@ -115,11 +117,18 @@ class _Contenido extends ConsumerWidget {
                 ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(flex: 3, child: Column(children: columnaPrincipal)),
                     const SizedBox(width: 16),
-                    Expanded(flex: 2, child: Column(children: columnaLateral)),
+                    Expanded(
+                      flex: 2,
+                      child: Column(children: [
+                        if (calificacion != null) ...[calificacion, const SizedBox(height: 12)],
+                        ...columnaLateral,
+                      ]),
+                    ),
                   ])
                 : Column(children: [
                     columnaPrincipal[0],
                     const SizedBox(height: 12),
+                    if (calificacion != null) ...[calificacion, const SizedBox(height: 12)],
                     columnaPrincipal[2],
                     const SizedBox(height: 12),
                     columnaLateral[0],
@@ -1087,7 +1096,7 @@ class _MensajesState extends ConsumerState<_Mensajes> {
 // Calificación (se conserva de LavaYa)
 // ---------------------------------------------------------------------
 class _Calificacion extends ConsumerStatefulWidget {
-  const _Calificacion({required this.pedido, required this.esDueno});
+  const _Calificacion({super.key, required this.pedido, required this.esDueno});
   final Pedido pedido;
   final bool esDueno;
 
@@ -1097,6 +1106,7 @@ class _Calificacion extends ConsumerStatefulWidget {
 
 class _CalificacionState extends ConsumerState<_Calificacion> {
   int _estrellas = 0;
+  final _elegidas = <String>{};
   final _comentario = TextEditingController();
 
   @override
@@ -1105,59 +1115,174 @@ class _CalificacionState extends ConsumerState<_Calificacion> {
     super.dispose();
   }
 
+  void _cambiarEstrellas(int n) {
+    setState(() {
+      // Si pasa de buena a mala calificación (o al revés) las etiquetas ya no aplican.
+      if ((n >= 4) != (_estrellas >= 4)) _elegidas.clear();
+      _estrellas = n;
+    });
+  }
+
+  Future<void> _enviar() async {
+    final ok = await ejecutarConAviso(
+      context,
+      () => ref.read(pedidosRepoProvider).calificar(
+            widget.pedido.id,
+            _estrellas,
+            componerComentario(_elegidas, _comentario.text),
+          ),
+      exito: '¡Gracias por tu calificación!',
+    );
+    if (ok) ref.invalidate(calificacionProvider(widget.pedido.id));
+  }
+
   @override
   Widget build(BuildContext context) {
     final valor = ref.watch(calificacionProvider(widget.pedido.id));
     return Tarjeta(
       child: valor.when(
+        skipLoadingOnRefresh: true,
+        skipLoadingOnReload: true,
         loading: () => const LinearProgressIndicator(),
         error: (e, _) => VistaError(error: e),
-        data: (cal) {
-          if (cal != null) {
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('Calificación', style: context.textos.titleMedium),
-              Row(children: [
-                for (var i = 1; i <= 5; i++)
-                  Icon(i <= cal.estrellas ? Ic.star : Ic.starOutline, color: context.colores.estrella),
-              ]),
-              if (cal.comentario != null) Text('“${cal.comentario}”'),
-              Text(Formato.fecha(cal.fecha), style: context.textos.bodySmall),
-            ]);
-          }
-          if (!widget.esDueno) return const Text('El cliente todavía no califica este pedido.');
-          return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('¿Cómo te fue?', style: context.textos.titleMedium),
-            Row(children: [
-              for (var i = 1; i <= 5; i++)
-                IconButton(
-                  tooltip: '$i estrellas',
-                  onPressed: () => setState(() => _estrellas = i),
-                  icon: Icon(i <= _estrellas ? Ic.star : Ic.starOutline,
-                      color: context.colores.estrella, size: 32),
-                ),
-            ]),
-            TextField(
-              controller: _comentario,
-              maxLength: 500,
-              decoration: const InputDecoration(labelText: 'Comentario (opcional)'),
-            ),
-            BotonAccion(
-              texto: 'Enviar calificación',
-              alPresionar: _estrellas == 0
-                  ? null
-                  : () async {
-                      final ok = await ejecutarConAviso(
-                        context,
-                        () => ref.read(pedidosRepoProvider).calificar(widget.pedido.id, _estrellas, _comentario.text),
-                        exito: '¡Gracias por tu calificación!',
-                      );
-                      if (ok) ref.invalidate(calificacionProvider(widget.pedido.id));
-                    },
-            ),
-          ]);
-        },
+        data: (cal) => AnimatedSwitcher(
+          duration: const Duration(milliseconds: 250),
+          child: cal != null
+              ? _CalificacionHecha(key: const ValueKey('hecha'), cal: cal, esDueno: widget.esDueno)
+              : !widget.esDueno
+                  ? Row(key: const ValueKey('espera'), children: [
+                      const EstrellasFijas(0, tamano: 22),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Text('El cliente todavía no califica este pedido.',
+                            style: TextStyle(color: context.colores.neutro)),
+                      ),
+                    ])
+                  : _formulario(context),
+        ),
       ),
     );
+  }
+
+  Widget _formulario(BuildContext context) {
+    final c = context.colores;
+    return Column(key: const ValueKey('formulario'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('¿Cómo te fue con tu pedido?', style: context.textos.titleMedium, textAlign: TextAlign.center),
+      const SizedBox(height: 2),
+      Text('Toca o desliza sobre las estrellas',
+          style: context.textos.bodySmall?.copyWith(color: c.neutro), textAlign: TextAlign.center),
+      const SizedBox(height: 12),
+      Center(child: SelectorEstrellas(valor: _estrellas, alCambiar: _cambiarEstrellas)),
+      const SizedBox(height: 6),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        transitionBuilder: (hijo, a) => FadeTransition(
+          opacity: a,
+          child: ScaleTransition(scale: Tween(begin: 0.85, end: 1.0).animate(a), child: hijo),
+        ),
+        child: Text(
+          '${emojisEstrellas[_estrellas]}  ${etiquetasEstrellas[_estrellas]}',
+          key: ValueKey(_estrellas),
+          textAlign: TextAlign.center,
+          style: context.textos.titleSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+            color: _estrellas == 0 ? c.neutro : (_estrellas >= 4 ? c.exito : c.estrella),
+          ),
+        ),
+      ),
+      AnimatedSize(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: _estrellas == 0
+            ? const SizedBox(width: double.infinity)
+            : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                const SizedBox(height: 14),
+                Text(_estrellas >= 4 ? '¿Qué te gustó?' : '¿Qué podemos mejorar?', style: context.textos.labelLarge),
+                const SizedBox(height: 8),
+                Wrap(spacing: 8, runSpacing: 8, children: [
+                  for (final e in etiquetasPara(_estrellas))
+                    FilterChip(
+                      label: Text(e),
+                      selected: _elegidas.contains(e),
+                      showCheckmark: true,
+                      onSelected: (v) {
+                        HapticFeedback.selectionClick();
+                        setState(() => v ? _elegidas.add(e) : _elegidas.remove(e));
+                      },
+                    ),
+                ]),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: _comentario,
+                  maxLength: 400,
+                  minLines: 2,
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: const InputDecoration(
+                    labelText: 'Cuéntanos más (opcional)',
+                    hintText: 'Tu comentario ayuda a mejorar el servicio',
+                  ),
+                ),
+                const SizedBox(height: 4),
+                BotonAccion(texto: 'Enviar calificación', icono: Ic.send, alPresionar: _enviar),
+              ]),
+      ),
+    ]);
+  }
+}
+
+/// Calificación ya enviada: estrellas, etiqueta y comentario.
+class _CalificacionHecha extends StatelessWidget {
+  const _CalificacionHecha({super.key, required this.cal, required this.esDueno});
+  final Calificacion cal;
+  final bool esDueno;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    final n = cal.estrellas.clamp(1, 5);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Row(children: [
+        Expanded(child: Text(esDueno ? 'Tu calificación' : 'Calificación del cliente', style: context.textos.titleMedium)),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: c.estrella.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text('$n.0', style: TextStyle(color: c.estrella, fontWeight: FontWeight.w900)),
+        ),
+      ]),
+      const SizedBox(height: 10),
+      Row(children: [
+        EstrellasFijas(n.toDouble(), tamano: 28),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text('${emojisEstrellas[n]} ${etiquetasEstrellas[n]}',
+              style: context.textos.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+        ),
+      ]),
+      if (cal.comentario != null) ...[
+        const SizedBox(height: 10),
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: c.neutro.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Text('“${cal.comentario}”', style: context.textos.bodyMedium),
+        ),
+      ],
+      const SizedBox(height: 8),
+      Text(Formato.fecha(cal.fecha), style: context.textos.bodySmall?.copyWith(color: c.neutro)),
+      if (esDueno) ...[
+        const SizedBox(height: 4),
+        Text('¡Gracias! Tu opinión nos ayuda a mejorar.',
+            style: context.textos.bodySmall?.copyWith(color: c.exito, fontWeight: FontWeight.w600)),
+      ],
+    ]);
   }
 }
 
