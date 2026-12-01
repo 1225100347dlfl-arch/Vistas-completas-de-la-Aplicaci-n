@@ -4690,6 +4690,7 @@ grant execute on function public.codigo_entrega(uuid),
   public.cambiar_estado_pedido(uuid, text, text)
   to authenticated;
 
+alter table privado.codigos_entrega enable row level security; -- solo lo leen las funciones del servidor
 revoke all on privado.codigos_entrega from public, anon, authenticated;
 
 do $$
