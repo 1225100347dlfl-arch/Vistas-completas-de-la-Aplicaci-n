@@ -421,7 +421,24 @@ select t.falla(format($$select public.informar_pago(%L, 'ABC1234', 150)$$, curre
                'No se informa más que el saldo', 'supera el saldo');
 select t.falla(format($$select public.informar_pago(%L, 'AB', 60)$$, current_setting('t.p3')),
                'La transferencia exige referencia', 'referencia');
-select t.pasa(format($$select public.informar_pago(%L, 'SPEI-778899', 60)$$, current_setting('t.p3')), 'Cliente informa una transferencia');
+-- Comprobante de transferencia (imagen en el bucket privado "evidencias")
+select t.falla(format($$insert into storage.objects (bucket_id, name) values ('evidencias', %L)$$,
+                      current_setting('t.p3') || '/recoleccion-aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa.jpg'),
+               'El cliente no sube fotos de recolección', 'row-level security');
+select t.falla(format($$insert into storage.objects (bucket_id, name) values ('evidencias', %L)$$,
+                      current_setting('t.p3') || '/captura.jpg'),
+               'Solo se aceptan nombres de archivo generados por la app', 'row-level security');
+select t.falla(format($$select public.informar_pago(%L, 'SPEI-778899', 60, %L)$$, current_setting('t.p3'),
+                      current_setting('t.p3') || '/comprobante-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'),
+               'No se informa con un comprobante que no se subió', 'comprobante');
+select t.pasa(format($$insert into storage.objects (bucket_id, name) values ('evidencias', %L)$$,
+                     current_setting('t.p3') || '/comprobante-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'),
+              'Cliente sube la captura de su transferencia');
+select t.pasa(format($$select public.informar_pago(%L, 'SPEI-778899', 60, %L)$$, current_setting('t.p3'),
+                     current_setting('t.p3') || '/comprobante-bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb.jpg'),
+              'Cliente informa una transferencia');
+select t.ok((select comprobante_ruta like '%/comprobante-%' from public.pagos where pedido_id = current_setting('t.p3')::uuid),
+            'El pago guarda la ruta del comprobante');
 select t.ok((select estado = 'pendiente' from public.pagos where pedido_id = current_setting('t.p3')::uuid),
             'La transferencia queda pendiente (no se marca pagado sin confirmación)');
 select t.ok(public.total_pagado(current_setting('t.p3')::uuid) = 0, 'Un pago pendiente no cuenta como pagado');
@@ -661,6 +678,35 @@ select t.falla($$select public.cambiar_disponibilidad('disponible', '00000000-00
 select t.pasa($$select public.cambiar_disponibilidad('disponible')$$, 'Repartidor cambia su propia disponibilidad');
 
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}', false);
+-- Evidencia de recolección: sin foto no se deja la ropa en sucursal
+select t.falla(format($$select public.cambiar_estado_pedido(%L, 'en_revision')$$, current_setting('t.p5')),
+               'Sin evidencia el repartidor no cierra la recolección', 'evidencia de recolección');
+select t.falla(format($$insert into storage.objects (bucket_id, name) values ('evidencias', %L)$$,
+                      current_setting('t.p5') || '/entrega-cccccccc-cccc-cccc-cccc-cccccccccccc.jpg'),
+               'No se sube foto de entrega durante la recolección', 'row-level security');
+select t.falla(format($$select public.registrar_evidencia(%L, 'recoleccion', %L)$$, current_setting('t.p5'),
+                      current_setting('t.p5') || '/recoleccion-dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'),
+               'No se registra evidencia sin subir la foto', 'sube la foto');
+select t.pasa(format($$insert into storage.objects (bucket_id, name) values ('evidencias', %L)$$,
+                     current_setting('t.p5') || '/recoleccion-dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'),
+              'Repartidor sube la foto de recolección');
+select t.pasa(format($$select public.registrar_evidencia(%L, 'recoleccion', %L, null, 12, 'Bolsa azul', 21.15, -100.93, 6)$$,
+                     current_setting('t.p5'), current_setting('t.p5') || '/recoleccion-dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'),
+              'Repartidor registra la evidencia de recolección (foto, prendas, GPS)');
+select t.falla($$insert into public.evidencias_reparto (pedido_id, tipo, repartidor_id, foto_ruta)
+               values (current_setting('t.p5')::uuid, 'entrega', auth.uid(), 'x')$$,
+               'Nadie inserta evidencias directo en la tabla', 'permission denied');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', false);
+select t.ok((select count(*) = 1 and bool_and(prendas = 12) from public.evidencias_reparto), 'El cliente ve la evidencia de su pedido');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c3","role":"authenticated"}', false);
+select t.ok((select count(*) from public.evidencias_reparto) = 0, 'Otro cliente no ve evidencias ajenas');
+select t.ok((select count(*) from storage.objects where bucket_id = 'evidencias' and name like current_setting('t.p5') || '/%') = 0,
+            'Otro cliente no ve las fotos de evidencia');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d2","role":"authenticated"}', false);
+select t.falla(format($$select public.registrar_evidencia(%L, 'recoleccion', %L)$$, current_setting('t.p5'),
+                      current_setting('t.p5') || '/recoleccion-dddddddd-dddd-dddd-dddd-dddddddddddd.jpg'),
+               'Otro repartidor no registra evidencia en un servicio ajeno', 'no está asignado');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}', false);
 select t.falla(format($$select public.cambiar_estado_pedido(%L, 'en_produccion')$$, current_setting('t.p5')),
                'Sin cotización aceptada la ropa recolectada pasa a revisión', 'revisión');
 select t.pasa(format($$select public.cambiar_estado_pedido(%L, 'en_revision', 'Entregado en sucursal')$$, current_setting('t.p5')),
@@ -705,7 +751,40 @@ select t.falla(format($$select public.registrar_pago(%L, 'transferencia', 120)$$
                'Repartidor no registra transferencias', 'efectivo o con terminal');
 select t.pasa(format($$select public.registrar_pago(%L, 'efectivo', 120, 'Cobrado en domicilio')$$, current_setting('t.p5')),
               'Repartidor cobra en efectivo contra entrega');
+-- Evidencia de entrega y código del cliente
+select t.falla(format($$select public.cambiar_estado_pedido(%L, 'entregado')$$, current_setting('t.p5')),
+               'Sin evidencia el repartidor no confirma la entrega', 'evidencia');
+select t.falla(format($$select public.codigo_entrega(%L)$$, current_setting('t.p5')),
+               'El repartidor no puede leer el código de entrega', 'no encontrado');
+select t.falla('select * from privado.codigos_entrega', 'Nadie lee la tabla de códigos', 'permission denied');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c3","role":"authenticated"}', false);
+select t.falla(format($$select public.codigo_entrega(%L)$$, current_setting('t.p5')),
+               'Otro cliente no lee el código de entrega', 'no encontrado');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', false);
+select set_config('t.codigo', public.codigo_entrega(current_setting('t.p5')::uuid), false);
+select t.ok(current_setting('t.codigo') ~ '^[0-9]{4}$', 'El cliente ve su código de entrega de 4 dígitos');
+select t.ok(public.codigo_entrega(current_setting('t.p5')::uuid) = current_setting('t.codigo'), 'El código no cambia al volver a consultarlo');
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}', false);
+insert into storage.objects (bucket_id, name)
+  values ('evidencias', current_setting('t.p5') || '/entrega-eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg');
+select t.falla(format($$select public.registrar_evidencia(%L, 'entrega', %L)$$, current_setting('t.p5'),
+                      current_setting('t.p5') || '/entrega-eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg'),
+               'La entrega exige el nombre de quien recibe', 'quien recibió');
+select t.falla(format($$select public.registrar_evidencia(%L, 'entrega', %L, 'Carla', null, null, null, null, null, %L)$$,
+                      current_setting('t.p5'), current_setting('t.p5') || '/entrega-eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg',
+                      case when current_setting('t.codigo') = '0000' then '1111' else '0000' end),
+               'Un código de entrega incorrecto se rechaza', 'no coincide');
+select t.pasa(format($$select public.registrar_evidencia(%L, 'entrega', %L, 'Carla Uno', 12, null, 21.15, -100.93, 5, %L)$$,
+                     current_setting('t.p5'), current_setting('t.p5') || '/entrega-eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee.jpg',
+                     current_setting('t.codigo')),
+              'Repartidor registra la evidencia de entrega con el código del cliente');
+select t.ok((select codigo_verificado and recibio = 'Carla Uno' from public.evidencias_reparto
+             where pedido_id = current_setting('t.p5')::uuid and tipo = 'entrega'),
+            'La entrega queda verificada con código');
 select t.pasa(format($$select public.cambiar_estado_pedido(%L, 'entregado')$$, current_setting('t.p5')), 'Repartidor confirma la entrega');
+select t.falla(format($$insert into storage.objects (bucket_id, name) values ('evidencias', %L)$$,
+                      current_setting('t.p5') || '/entrega-ffffffff-ffff-ffff-ffff-ffffffffffff.jpg'),
+               'Ya entregado no se suben más fotos de entrega', 'row-level security');
 select t.ok(public.mis_servicios() = '[]'::jsonb, 'Los servicios entregados salen de la lista activa');
 select t.ok((select x->>'cliente_telefono' is null from jsonb_array_elements(public.mis_servicios(true)) x),
             'En servicios terminados ya no se muestra el teléfono del cliente');

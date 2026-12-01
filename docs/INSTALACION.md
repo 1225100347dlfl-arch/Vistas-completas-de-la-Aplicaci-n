@@ -60,6 +60,9 @@ durante el trayecto (no se usa ubicación en segundo plano).
 > con muchos usuarios conviene un proveedor de mosaicos (MapTiler, Stadia, etc.) cambiando `urlTemplate`
 > en `lib/presentacion/componentes/mapa.dart`.
 
+### 1.2.0.2 Evidencias y comprobantes (migración 12)
+La migración 12 crea el bucket privado `evidencias` (fotos de recolección y entrega, y capturas de transferencias), la tabla `evidencias_reparto` y el código de entrega. Si tu base ya tenía las migraciones 1 a 11, ejecuta solo `supabase/migrations/20261130000012_evidencias_y_comprobantes.sql` en el **SQL Editor**. La app necesita esta migración para avisar transferencias.
+
 ### 1.2.1 Cuenta para transferencias
 Entra a la app como administrador → **Configuración** → *Cuenta para transferencias (SPEI)* y captura banco, titular y CLABE (18 dígitos). Sin esos datos, los clientes que elijan transferencia verán un aviso para escribirte.
 

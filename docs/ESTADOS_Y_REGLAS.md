@@ -52,6 +52,21 @@ listo ──salir a entregar──▶ en_camino ──confirmar entrega──▶
 | Solo se asignan repartidores activos y disponibles; en ruta solo administración puede reasignar | `asignar_repartidor()` |
 | El cliente no cancela cuando el repartidor ya va por la ropa | `cliente_puede_cancelar()` |
 
+## Evidencias de reparto, código de entrega y comprobantes (migración 12)
+
+| Regla | Dónde se aplica |
+|---|---|
+| El repartidor no deja la ropa en sucursal (en recolección → revisión/producción) sin evidencia de recolección | `cambiar_estado_pedido()` |
+| El repartidor no confirma la entrega (en camino → entregado) sin evidencia de entrega con el nombre de quien recibió | `cambiar_estado_pedido()`, `registrar_evidencia()` |
+| Solo el repartidor asignado sube fotos de recolección (pedido "en recolección") o de entrega (pedido "en camino") | Política `evidencias_subir` en Storage, `registrar_evidencia()` |
+| La foto debe existir en Storage y pertenecer al mismo pedido y tipo | `registrar_evidencia()` |
+| Las fotos de evidencia y comprobantes no se modifican ni se borran desde la app | Sin políticas de update/delete en el bucket `evidencias` |
+| El cliente y el personal ven las evidencias del pedido; nadie más | RLS `evidencias_leer` |
+| El código de entrega (4 dígitos) solo lo lee el cliente dueño, con el pedido listo o en camino | `codigo_entrega()`, tabla en esquema `privado` |
+| Si el repartidor captura el código y coincide, la entrega queda "verificada con código"; si no coincide, se rechaza | `registrar_evidencia()` |
+| El comprobante de transferencia solo lo sube el cliente dueño y debe existir antes de informar el pago | Política `evidencias_subir`, `informar_pago()` |
+| Administración puede cerrar tramos sin evidencia (casos excepcionales) | `cambiar_estado_pedido()` |
+
 ## Reglas de negocio y dónde se aplican
 
 | Regla | Base de datos |
