@@ -15,6 +15,7 @@ import '../../../dominio/reglas/panel_operacion.dart';
 import '../../../dominio/reglas/tendencia.dart';
 import '../../../dominio/repositorios/repositorios.dart';
 import '../../componentes/componentes.dart';
+import '../../componentes/evidencias.dart';
 import '../../componentes/graficas_modernas.dart';
 import '../../componentes/seguimiento_pedido.dart';
 import '../../componentes/tarjeta_pedido.dart';
@@ -1208,11 +1209,17 @@ class _PagosPorVerificar extends ConsumerWidget {
           child: Tarjeta(
             onTap: () => context.push('/pedidos/${p.pedidoId}'),
             child: Row(children: [
-              IconoBurbuja(Ic.accountBalance, color: context.colores.atencion),
+              if (p.comprobanteRuta != null)
+                FotoPrivada(p.comprobanteRuta!, alto: 48, ancho: 48, radio: 12)
+              else
+                IconoBurbuja(Ic.accountBalance, color: context.colores.atencion),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Pedido #${p.numeroPedido ?? '?'} · ${Formato.dinero(p.monto)}', style: context.textos.titleSmall),
+                  if (p.comprobanteRuta != null)
+                    Text('Con comprobante adjunto',
+                        style: context.textos.bodySmall?.copyWith(color: context.colores.exito, fontWeight: FontWeight.w600)),
                   Text('${MetodoPago.nombreDe(p.metodo)}${p.referencia == null ? '' : ' · Ref. ${p.referencia}'}',
                       style: context.textos.bodySmall),
                   Text(Formato.relativo(p.fechaCreacion),

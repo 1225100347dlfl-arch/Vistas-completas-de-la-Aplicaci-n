@@ -16,6 +16,8 @@ import '../../../dominio/reglas/estados_pedido.dart';
 import '../../../dominio/reglas/nivel_rol.dart';
 import '../../componentes/componentes.dart';
 import '../../componentes/estrellas.dart';
+import '../../componentes/evidencias.dart';
+import '../../../servicios/servicio_camara.dart';
 import '../../componentes/seguimiento_pedido.dart';
 import '../../../servicios/comprobante_pedido.dart';
 import '../../proveedores/base.dart';
@@ -78,6 +80,16 @@ class _Contenido extends ConsumerWidget {
     ];
     // Al entregarse, la calificación va hasta arriba para que el cliente la vea
     // sin tener que bajar por toda la pantalla.
+    // Código de entrega (solo el cliente) y evidencias del repartidor.
+    final codigo = _esDueno && pedido.requiereEntrega &&
+            (pedido.estado == EstadoPedido.listo || pedido.estado == EstadoPedido.enCamino)
+        ? TarjetaCodigoEntrega(
+            key: ValueKey('codigo-${pedido.id}'),
+            pedidoId: pedido.id,
+            enCamino: pedido.estado == EstadoPedido.enCamino,
+          )
+        : null;
+    final evidencias = pedido.requiereEntrega ? TarjetaEvidencias(pedidoId: pedido.id) : null;
     final calificacion = pedido.estado == EstadoPedido.entregado && (_esDueno || _esPersonal)
         ? _Calificacion(key: ValueKey('calificacion-${pedido.id}'), pedido: pedido, esDueno: _esDueno)
         : null;
@@ -120,7 +132,9 @@ class _Contenido extends ConsumerWidget {
                     Expanded(
                       flex: 2,
                       child: Column(children: [
+                        if (codigo != null) codigo,
                         if (calificacion != null) ...[calificacion, const SizedBox(height: 12)],
+                        if (evidencias != null) evidencias,
                         ...columnaLateral,
                       ]),
                     ),
@@ -128,7 +142,9 @@ class _Contenido extends ConsumerWidget {
                 : Column(children: [
                     columnaPrincipal[0],
                     const SizedBox(height: 12),
+                    if (codigo != null) codigo,
                     if (calificacion != null) ...[calificacion, const SizedBox(height: 12)],
+                    if (evidencias != null) evidencias,
                     columnaPrincipal[2],
                     const SizedBox(height: 12),
                     columnaLateral[0],
@@ -1398,9 +1414,8 @@ class _Pago extends ConsumerWidget {
             style: TextStyle(color: context.colores.neutro),
           )
         else ...[
-          FilaDato('Total aprobado', Formato.dinero(p.total), icono: Ic.receiptLong),
-          FilaDato('Pagado (confirmado)', Formato.dinero(p.totalPagado), icono: Ic.verified),
-          FilaDato('Saldo', Formato.dinero(p.saldo), icono: Ic.accountBalanceWallet),
+          const SizedBox(height: 6),
+          _ProgresoPago(total: p.total, pagado: p.totalPagado, color: c.color),
         ],
 
         // Pago con PayPal (si administración lo activó)
@@ -1442,20 +1457,15 @@ class _Pago extends ConsumerWidget {
           const SizedBox(height: 8),
           if (metodo.requiereReferencia && !hayPendiente)
             _DatosTransferencia(
+              pedido: p,
               alInformar: () async {
-                final r = await showDialog<({String referencia, double monto})>(
+                final ok = await showModalBottomSheet<bool>(
                   context: context,
-                  builder: (_) => _DialogoPago(
-                    titulo: 'Informar transferencia',
-                    montoInicial: p.saldo,
-                    montoMaximo: p.saldo,
-                    referenciaObligatoria: true,
-                  ),
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) => _HojaInformarTransferencia(pedido: p),
                 );
-                if (r == null || !context.mounted) return;
-                await ejecutarConAviso(context, () => repo.informar(p.id, referencia: r.referencia, monto: r.monto),
-                    exito: 'Recibimos tu aviso. Confirmaremos el pago al verlo en el banco.');
-                refrescar();
+                if (ok == true) refrescar();
               },
             )
           else if (metodo.requiereReferencia && hayPendiente)
@@ -1569,6 +1579,17 @@ class _FilaPago extends StatelessWidget {
         ),
         if (pago.motivoRechazo != null)
           Text('Motivo: ${pago.motivoRechazo}', style: TextStyle(color: context.colores.peligro)),
+        if (pago.comprobanteRuta != null) ...[
+          const SizedBox(height: 8),
+          Row(children: [
+            FotoPrivada(pago.comprobanteRuta!, alto: 56, ancho: 56, radio: 10),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text('Comprobante adjunto · tócalo para ampliarlo',
+                  style: context.textos.bodySmall?.copyWith(color: context.colores.neutro)),
+            ),
+          ]),
+        ],
         if (alConfirmar != null || alRechazar != null) ...[
           const SizedBox(height: 8),
           Row(children: [
@@ -1589,58 +1610,123 @@ class _FilaPago extends StatelessWidget {
 }
 
 class _DatosTransferencia extends ConsumerWidget {
-  const _DatosTransferencia({required this.alInformar});
+  const _DatosTransferencia({required this.pedido, required this.alInformar});
+  final Pedido pedido;
   final Future<void> Function() alInformar;
+
+  /// CLABE en grupos de 4 para leerla fácil.
+  static String _agrupar(String clabe) {
+    final limpia = clabe.replaceAll(RegExp(r'\s'), '');
+    final grupos = <String>[];
+    for (var i = 0; i < limpia.length; i += 4) {
+      grupos.add(limpia.substring(i, (i + 4).clamp(0, limpia.length)));
+    }
+    return grupos.join(' ');
+  }
+
+  Future<void> _copiar(BuildContext context, String texto, String que) async {
+    await Clipboard.setData(ClipboardData(text: texto));
+    HapticFeedback.selectionClick();
+    if (context.mounted) mostrarExito(context, '$que copiado');
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cfg = ref.watch(configuracionProvider).maybeWhen(data: (c) => c, orElse: () => null);
     final d = cfg?.datosTransferencia;
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: context.colores.infoSuave, borderRadius: BorderRadius.circular(16)),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text('Datos para transferir', style: context.textos.titleSmall),
-        const SizedBox(height: 6),
-        if (d == null || !d.completos)
-          const Text('La administración todavía no registra la cuenta bancaria. Escríbenos por mensaje en este pedido.')
-        else ...[
-          Text('Banco: ${d.banco}'),
-          Text('Titular: ${d.titular}'),
-          Row(children: [
-            Expanded(child: SelectableText('CLABE: ${d.clabe}')),
-            IconButton(
-              tooltip: 'Copiar CLABE',
-              icon: const Icon(Ic.copy),
-              onPressed: () async {
-                await Clipboard.setData(ClipboardData(text: d.clabe));
-                if (context.mounted) mostrarExito(context, 'CLABE copiada');
-              },
+    final c = context.colores;
+    final esquema = context.esquema;
+    final concepto = 'LavaYa ${Formato.numeroPedido(pedido.numero)}';
+    final monto = pedido.saldo.toStringAsFixed(2);
+
+    Widget fila(IconData icono, String etiqueta, String valor, {String? copiar, bool destacado = false}) => Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Row(children: [
+            Icon(icono, size: 18, color: c.neutro),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(etiqueta, style: context.textos.labelSmall?.copyWith(color: c.neutro)),
+                SelectableText(
+                  valor,
+                  style: (destacado ? context.textos.titleMedium : context.textos.bodyLarge)
+                      ?.copyWith(fontWeight: destacado ? FontWeight.w900 : FontWeight.w600, letterSpacing: destacado ? 0.6 : null),
+                ),
+              ]),
             ),
+            if (copiar != null)
+              IconButton(
+                tooltip: 'Copiar $etiqueta',
+                icon: const Icon(Ic.copy, size: 20),
+                onPressed: () => _copiar(context, copiar, etiqueta),
+              ),
           ]),
+        );
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: esquema.primary.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: esquema.primary.withValues(alpha: 0.18)),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          IconoDegradado(Ic.accountBalance, color: esquema.primary, tamano: 38),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Paga por transferencia', style: context.textos.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              Text('1. Transfiere  ·  2. Toma captura  ·  3. Avísanos',
+                  style: context.textos.bodySmall?.copyWith(color: c.neutro)),
+            ]),
+          ),
+        ]),
+        if (d == null || !d.completos) ...[
+          const SizedBox(height: 10),
+          const Text('La administración todavía no registra la cuenta bancaria. Escríbenos por mensaje en este pedido.'),
+        ] else ...[
+          fila(Ic.store, 'Banco', d.banco),
+          fila(Ic.person, 'Titular', d.titular, copiar: d.titular),
+          fila(Ic.creditCard, 'CLABE', _agrupar(d.clabe), copiar: d.clabe.replaceAll(RegExp(r'\s'), ''), destacado: true),
+          fila(Ic.payments, 'Monto', Formato.dinero(pedido.saldo), copiar: monto, destacado: true),
+          fila(Ic.receipt, 'Concepto', concepto, copiar: concepto),
+          const SizedBox(height: 6),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton.icon(
+              icon: const Icon(Ic.copiado, size: 18),
+              label: const Text('Copiar todos los datos'),
+              onPressed: () => _copiar(
+                context,
+                'Banco: ${d.banco}\nTitular: ${d.titular}\nCLABE: ${d.clabe}\nMonto: \$$monto\nConcepto: $concepto',
+                'Datos',
+              ),
+            ),
+          ),
         ],
         const SizedBox(height: 8),
-        BotonAccion(texto: 'Ya transferí, informar pago', icono: Ic.send, alPresionar: alInformar),
+        BotonAccion(texto: 'Ya transferí, avisar y adjuntar comprobante', icono: Ic.send, alPresionar: alInformar),
       ]),
     );
   }
 }
 
-class _DialogoPago extends StatefulWidget {
-  const _DialogoPago({required this.titulo, required this.montoInicial, required this.montoMaximo, this.referenciaObligatoria = false});
-  final String titulo;
-  final double montoInicial;
-  final double montoMaximo;
-  final bool referenciaObligatoria;
+/// El cliente avisa su transferencia: referencia, monto y captura.
+class _HojaInformarTransferencia extends ConsumerStatefulWidget {
+  const _HojaInformarTransferencia({required this.pedido});
+  final Pedido pedido;
 
   @override
-  State<_DialogoPago> createState() => _DialogoPagoState();
+  ConsumerState<_HojaInformarTransferencia> createState() => _HojaInformarTransferenciaState();
 }
 
-class _DialogoPagoState extends State<_DialogoPago> {
+class _HojaInformarTransferenciaState extends ConsumerState<_HojaInformarTransferencia> {
   final _form = GlobalKey<FormState>();
-  late final _monto = TextEditingController(text: widget.montoInicial.toStringAsFixed(2));
+  late final _monto = TextEditingController(text: widget.pedido.saldo.toStringAsFixed(2));
   final _referencia = TextEditingController();
+  FotoTomada? _comprobante;
+  bool _enviando = false;
 
   @override
   void dispose() {
@@ -1649,44 +1735,142 @@ class _DialogoPagoState extends State<_DialogoPago> {
     super.dispose();
   }
 
+  Future<void> _enviar() async {
+    if (!_form.currentState!.validate()) return;
+    setState(() => _enviando = true);
+    final p = widget.pedido;
+    try {
+      String? ruta;
+      if (_comprobante != null) {
+        ruta = await ref
+            .read(evidenciasRepoProvider)
+            .subirFoto(p.id, 'comprobante', _comprobante!.bytes, extension: _comprobante!.extension);
+      }
+      await ref.read(pagosRepoProvider).informar(
+            p.id,
+            referencia: _referencia.text.trim(),
+            monto: Validadores.aNumero(_monto.text)!,
+            comprobante: ruta,
+          );
+      if (!mounted) return;
+      mostrarExito(context, 'Recibimos tu aviso. Confirmaremos el pago al verlo en el banco.');
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (mounted) {
+        setState(() => _enviando = false);
+        mostrarError(context, e);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.titulo),
-      content: Form(
+    final saldo = widget.pedido.saldo;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+      child: Form(
         key: _form,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextFormField(
-            controller: _referencia,
-            decoration: const InputDecoration(labelText: 'Referencia o clave de rastreo'),
-            validator: (v) => widget.referenciaObligatoria && (v ?? '').trim().length < 4 ? 'Escribe la referencia' : null,
-          ),
-          const SizedBox(height: 12),
-          TextFormField(
-            controller: _monto,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-            decoration: InputDecoration(labelText: 'Monto', prefixText: r'$ ', helperText: 'Saldo: ${Formato.dinero(widget.montoMaximo)}'),
-            validator: (v) {
-              final n = Validadores.aNumero(v);
-              if (n == null || n <= 0) return 'Monto no válido';
-              if (n > widget.montoMaximo + 0.001) return 'No puede superar el saldo';
-              return null;
-            },
-          ),
-        ]),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-        FilledButton(
-          onPressed: () {
-            if (!_form.currentState!.validate()) return;
-            Navigator.pop(context, (referencia: _referencia.text.trim(), monto: Validadores.aNumero(_monto.text)!));
-          },
-          child: const Text('Enviar'),
+        child: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('Avisar transferencia', style: context.textos.titleLarge),
+            const SizedBox(height: 4),
+            Text('Con la captura confirmamos tu pago más rápido.',
+                style: context.textos.bodySmall?.copyWith(color: context.colores.neutro)),
+            const SizedBox(height: 14),
+            SelectorFoto(
+              foto: _comprobante,
+              alCambiar: (f) => setState(() => _comprobante = f),
+              alto: 170,
+              titulo: 'Adjunta tu comprobante',
+              subtitulo: 'Captura de pantalla de tu app del banco (recomendado).',
+            ),
+            const SizedBox(height: 14),
+            TextFormField(
+              controller: _referencia,
+              decoration: const InputDecoration(
+                labelText: 'Referencia o clave de rastreo',
+                prefixIcon: Icon(Ic.numeral),
+              ),
+              validator: (v) => (v ?? '').trim().length < 4 ? 'Escribe la referencia (mínimo 4 caracteres)' : null,
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              controller: _monto,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+              decoration: InputDecoration(labelText: 'Monto transferido', prefixText: r'$ ', helperText: 'Saldo: ${Formato.dinero(saldo)}'),
+              validator: (v) {
+                final n = Validadores.aNumero(v);
+                if (n == null || n <= 0) return 'Monto no válido';
+                if (n > saldo + 0.001) return 'No puede superar el saldo';
+                return null;
+              },
+            ),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+              onPressed: _enviando ? null : _enviar,
+              icon: _enviando
+                  ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Icon(Ic.send),
+              label: Text(_enviando ? 'Enviando…' : 'Enviar aviso'),
+            ),
+          ]),
         ),
-      ],
+      ),
     );
+  }
+}
+
+/// Barra de avance del pago: cuánto se ha pagado del total aprobado.
+class _ProgresoPago extends StatelessWidget {
+  const _ProgresoPago({required this.total, required this.pagado, required this.color});
+  final double total;
+  final double pagado;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    final avance = total <= 0 ? 0.0 : (pagado / total).clamp(0.0, 1.0);
+    final saldo = (total - pagado).clamp(0, double.infinity);
+    final liquidado = saldo < 0.005;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(liquidado ? 'Pagado completo' : 'Por pagar', style: context.textos.labelMedium?.copyWith(color: c.neutro)),
+            TweenAnimationBuilder<double>(
+              tween: Tween(end: liquidado ? total : saldo.toDouble()),
+              duration: const Duration(milliseconds: 500),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => Text(Formato.dinero(v),
+                  style: context.textos.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w900, color: liquidado ? c.exito : null)),
+            ),
+          ]),
+        ),
+        Text('Total ${Formato.dinero(total)}', style: context.textos.bodySmall?.copyWith(color: c.neutro)),
+      ]),
+      const SizedBox(height: 8),
+      ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: avance),
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOutCubic,
+          builder: (_, v, __) => LinearProgressIndicator(
+            value: v,
+            minHeight: 10,
+            backgroundColor: c.neutroSuave,
+            color: liquidado ? c.exito : color,
+          ),
+        ),
+      ),
+      const SizedBox(height: 4),
+      Text('Pagado (confirmado): ${Formato.dinero(pagado)}  ·  ${(avance * 100).round()}%',
+          style: context.textos.bodySmall?.copyWith(color: c.neutro)),
+    ]);
   }
 }
 

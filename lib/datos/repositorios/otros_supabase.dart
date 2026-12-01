@@ -10,6 +10,7 @@ import '../../core/formato.dart';
 import '../../dominio/entidades/agenda_satisfaccion.dart';
 import '../../dominio/entidades/cotizacion.dart';
 import '../../dominio/entidades/direccion.dart';
+import '../../dominio/entidades/evidencia.dart';
 import '../../dominio/entidades/pago.dart';
 import '../../dominio/entidades/pedido.dart';
 import '../../dominio/entidades/reparto.dart';
@@ -153,8 +154,13 @@ class PagosRepositorioSupabase implements PagosRepositorio {
       });
 
   @override
-  Future<void> informar(String pedidoId, {required String referencia, required double monto}) => intentar(() => _db
-      .rpc('informar_pago', params: {'p_pedido': pedidoId, 'p_referencia': referencia.trim(), 'p_monto': monto}));
+  Future<void> informar(String pedidoId, {required String referencia, required double monto, String? comprobante}) =>
+      intentar(() => _db.rpc('informar_pago', params: {
+            'p_pedido': pedidoId,
+            'p_referencia': referencia.trim(),
+            'p_monto': monto,
+            'p_comprobante': comprobante,
+          }));
 
   @override
   Future<void> registrar(String pedidoId, {required String metodo, required double monto, String? referencia}) =>
@@ -189,6 +195,78 @@ class PagosRepositorioSupabase implements PagosRepositorio {
         final r = await _db.rpc('reporte_pagos', params: {'p_desde': Formato.fechaIso(desde), 'p_hasta': Formato.fechaIso(hasta)});
         return Json.lista(r);
       });
+}
+
+class EvidenciasRepositorioSupabase implements EvidenciasRepositorio {
+  EvidenciasRepositorioSupabase(this._db);
+  final SupabaseClient _db;
+
+  StorageFileApi get _bucket => _db.storage.from(Entorno.bucketEvidencias);
+
+  @override
+  Future<List<EvidenciaReparto>> dePedido(String pedidoId) => intentar(() async {
+        final filas = await _db.from('evidencias_reparto').select().eq('pedido_id', pedidoId).order('fecha');
+        return filas.map(EvidenciaReparto.desdeMapa).toList();
+      });
+
+  @override
+  Future<String> subirFoto(String pedidoId, String tipo, Uint8List bytes, {String extension = 'jpg'}) =>
+      intentar(() async {
+        final ext = switch (extension.toLowerCase()) { 'png' => 'png', 'webp' => 'webp', _ => 'jpg' };
+        final mime = switch (ext) { 'png' => 'image/png', 'webp' => 'image/webp', _ => 'image/jpeg' };
+        // El nombre lo valida la base: <pedido>/<tipo>-<uuid>.<ext>
+        final ruta = '$pedidoId/$tipo-${_uuid()}.$ext';
+        await _bucket.uploadBinary(ruta, bytes, fileOptions: FileOptions(contentType: mime, upsert: false));
+        return ruta;
+      });
+
+  @override
+  Future<void> registrar({
+    required String pedidoId,
+    required TipoEvidencia tipo,
+    required String fotoRuta,
+    String? recibio,
+    int? prendas,
+    String? nota,
+    double? latitud,
+    double? longitud,
+    double? precision,
+    String? codigo,
+  }) =>
+      intentar(() => _db.rpc('registrar_evidencia', params: {
+            'p_pedido': pedidoId,
+            'p_tipo': tipo.valor,
+            'p_foto': fotoRuta,
+            'p_recibio': _limpio(recibio),
+            'p_prendas': prendas,
+            'p_nota': _limpio(nota),
+            'p_latitud': latitud,
+            'p_longitud': longitud,
+            'p_precision': precision,
+            'p_codigo': _limpio(codigo),
+          }));
+
+  @override
+  Future<String> urlFoto(String ruta) => intentar(() => _bucket.createSignedUrl(ruta, Entorno.vigenciaUrlFirmada.inSeconds));
+
+  @override
+  Future<String?> codigoEntrega(String pedidoId) => intentar(() async {
+        final r = await _db.rpc('codigo_entrega', params: {'p_pedido': pedidoId});
+        return r == null ? null : r.toString();
+      });
+
+  static String? _limpio(String? v) => (v ?? '').trim().isEmpty ? null : v!.trim();
+
+  static final _rnd = Random.secure();
+
+  /// UUID v4 (formato 8-4-4-4-12 en hexadecimal).
+  static String _uuid() {
+    final b = List<int>.generate(16, (_) => _rnd.nextInt(256));
+    b[6] = (b[6] & 0x0f) | 0x40;
+    b[8] = (b[8] & 0x3f) | 0x80;
+    final h = b.map((x) => x.toRadixString(16).padLeft(2, '0')).join();
+    return '${h.substring(0, 8)}-${h.substring(8, 12)}-${h.substring(12, 16)}-${h.substring(16, 20)}-${h.substring(20)}';
+  }
 }
 
 class ArchivosRepositorioSupabase implements ArchivosRepositorio {

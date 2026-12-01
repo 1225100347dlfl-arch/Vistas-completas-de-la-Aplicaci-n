@@ -66,6 +66,10 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>LavaYa usa la cámara para que el repartidor tome la foto de evidencia al recoger y entregar, y para que puedas fotografiar tu comprobante de pago.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>LavaYa te deja elegir de tu galería la captura de tu transferencia o una foto de evidencia.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>LavaYa usa tu ubicación para marcar tu domicilio en el mapa y, si eres repartidor, para que el cliente vea tu recorrido mientras su pedido está en ruta.</string>
 </dict>

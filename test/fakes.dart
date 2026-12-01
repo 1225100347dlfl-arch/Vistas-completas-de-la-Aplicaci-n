@@ -494,7 +494,7 @@ class FakePagos implements PagosRepositorio {
   }
 
   @override
-  Future<void> informar(String pedidoId, {required String referencia, required double monto}) async {
+  Future<void> informar(String pedidoId, {required String referencia, required double monto, String? comprobante}) async {
     if (metodoPedido != 'transferencia') throw const ErrorApp('Con este método el pago se registra al entregar.');
     if (referencia.trim().length < 4) throw const ErrorApp('Escribe la referencia.');
     if (monto <= 0 || monto > _saldo(conPendientes: true)) throw const ErrorApp('El monto supera el saldo pendiente.');

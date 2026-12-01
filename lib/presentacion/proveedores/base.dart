@@ -36,6 +36,8 @@ final reportesRepoProvider =
 final pagosRepoProvider = Provider<PagosRepositorio>((ref) => PagosRepositorioSupabase(ref.watch(supabaseProvider)));
 final repartoRepoProvider =
     Provider<RepartoRepositorio>((ref) => RepartoRepositorioSupabase(ref.watch(supabaseProvider)));
+final evidenciasRepoProvider =
+    Provider<EvidenciasRepositorio>((ref) => EvidenciasRepositorioSupabase(ref.watch(supabaseProvider)));
 final tiempoRealProvider = Provider<TiempoReal>((ref) => TiempoRealSupabase(ref.watch(supabaseProvider)));
 
 final servicioPushProvider = Provider<ServicioPush>((ref) => ServicioPush(ref.watch(notificacionesRepoProvider)));

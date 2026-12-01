@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../entidades/evidencia.dart';
 import '../entidades/agenda_satisfaccion.dart';
 import '../entidades/cotizacion.dart';
 import '../entidades/direccion.dart';
@@ -203,7 +204,7 @@ abstract class PagosRepositorio {
   Future<void> cambiarMetodo(String pedidoId, String clave);
 
   /// El cliente informa una transferencia (queda por verificar).
-  Future<void> informar(String pedidoId, {required String referencia, required double monto});
+  Future<void> informar(String pedidoId, {required String referencia, required double monto, String? comprobante});
 
   /// El personal registra un pago recibido (efectivo, terminal, transferencia verificada).
   Future<void> registrar(String pedidoId, {required String metodo, required double monto, String? referencia});
@@ -215,6 +216,35 @@ abstract class PagosRepositorio {
   Future<void> rechazar(String pagoId, String motivo);
   Future<List<Pago>> porVerificar();
   Future<List<Map<String, dynamic>>> reportePorMetodo(DateTime desde, DateTime hasta);
+}
+
+/// Fotos de evidencia del reparto y comprobantes de transferencia
+/// (bucket privado "evidencias").
+abstract class EvidenciasRepositorio {
+  Future<List<EvidenciaReparto>> dePedido(String pedidoId);
+
+  /// Sube la foto y devuelve su ruta. [tipo]: recoleccion, entrega o comprobante.
+  Future<String> subirFoto(String pedidoId, String tipo, Uint8List bytes, {String extension = 'jpg'});
+
+  Future<void> registrar({
+    required String pedidoId,
+    required TipoEvidencia tipo,
+    required String fotoRuta,
+    String? recibio,
+    int? prendas,
+    String? nota,
+    double? latitud,
+    double? longitud,
+    double? precision,
+    String? codigo,
+  });
+
+  /// URL temporal para ver una foto privada.
+  Future<String> urlFoto(String ruta);
+
+  /// Código de 4 dígitos que el cliente dicta al repartidor (solo el
+  /// cliente dueño lo puede leer). Null si el pedido no va en camino.
+  Future<String?> codigoEntrega(String pedidoId);
 }
 
 abstract class ArchivosRepositorio {

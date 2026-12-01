@@ -153,4 +153,17 @@ class Ic {
   static const IconData sol = IconData(0xe178, fontFamily: _fuente); // sun
   static const IconData luna = IconData(0xe11e, fontFamily: _fuente); // moon
   static const IconData calcetin = IconData(0xe3b9, fontFamily: _fuente); // footprints
+  static const IconData camara = IconData(0xe064, fontFamily: _fuente); // camera
+  static const IconData escudoCheck = IconData(0xe1ff, fontFamily: _fuente); // shield-check
+  static const IconData llave = IconData(0xe4a3, fontFamily: _fuente); // key-round
+  static const IconData paqueteCheck = IconData(0xe266, fontFamily: _fuente); // package-check
+  static const IconData monedas = IconData(0xe5b8, fontFamily: _fuente); // hand-coins
+  static const IconData imagenMas = IconData(0xe1f7, fontFamily: _fuente); // image-plus
+  static const IconData ampliar = IconData(0xe113, fontFamily: _fuente); // maximize-2
+  static const IconData copiado = IconData(0xe3fb, fontFamily: _fuente); // copy-check
+  static const IconData recibioCheck = IconData(0xe469, fontFamily: _fuente); // user-round-check
+  static const IconData billete = IconData(0xe052, fontFamily: _fuente); // banknote
+  static const IconData vuelto = IconData(0xe097, fontFamily: _fuente); // coins
+  static const IconData alerta = IconData(0xe193, fontFamily: _fuente); // triangle-alert
+  static const IconData numeral = IconData(0xe0ef, fontFamily: _fuente); // hash
 }

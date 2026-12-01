@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/reglas/tendencia.dart';
 import '../../dominio/entidades/agenda_satisfaccion.dart';
+import '../../dominio/entidades/evidencia.dart';
 import '../../dominio/entidades/cotizacion.dart';
 import '../../dominio/entidades/direccion.dart';
 import '../../dominio/entidades/pago.dart';
@@ -203,4 +204,20 @@ final pedidosActivosClienteProvider = FutureProvider.autoDispose<List<Pedido>>((
 final solicitudesRolProvider = FutureProvider.autoDispose<List<SolicitudRol>>((ref) async {
   refrescarConCambios(ref, const ['notificaciones']);
   return ref.watch(perfilesRepoProvider).solicitudes();
+});
+
+/// Evidencias de recolección y entrega de un pedido (se refresca en vivo).
+final evidenciasProvider = FutureProvider.autoDispose.family<List<EvidenciaReparto>, String>((ref, pedidoId) async {
+  refrescarConCambios(ref, const ['evidencias_reparto'], columna: 'pedido_id', valor: pedidoId);
+  return ref.watch(evidenciasRepoProvider).dePedido(pedidoId);
+});
+
+/// Código de entrega que ve el cliente mientras su pedido va en camino.
+final codigoEntregaProvider = FutureProvider.autoDispose.family<String?, String>((ref, pedidoId) async {
+  return ref.watch(evidenciasRepoProvider).codigoEntrega(pedidoId);
+});
+
+/// URL temporal de una foto privada (evidencia o comprobante).
+final urlFotoProvider = FutureProvider.autoDispose.family<String, String>((ref, ruta) async {
+  return ref.watch(evidenciasRepoProvider).urlFoto(ruta);
 });

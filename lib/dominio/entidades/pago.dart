@@ -76,6 +76,7 @@ class Pago {
     this.fechaConfirmacion,
     this.motivoRechazo,
     this.numeroPedido,
+    this.comprobanteRuta,
   });
 
   final String id;
@@ -88,6 +89,9 @@ class Pago {
   final DateTime? fechaConfirmacion;
   final String? motivoRechazo;
   final int? numeroPedido;
+
+  /// Captura de la transferencia que adjuntó el cliente (bucket "evidencias").
+  final String? comprobanteRuta;
 
   factory Pago.desdeMapa(Map<String, dynamic> m) {
     final pedido = Json.mapa(m['pedido']);
@@ -102,6 +106,7 @@ class Pago {
       fechaConfirmacion: Json.fecha(m['fecha_confirmacion']),
       motivoRechazo: Json.textoN(m['motivo_rechazo']),
       numeroPedido: pedido == null ? null : Json.entero(pedido['numero_pedido']),
+      comprobanteRuta: Json.textoN(m['comprobante_ruta']),
     );
   }
 }

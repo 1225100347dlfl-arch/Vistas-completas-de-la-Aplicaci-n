@@ -18,7 +18,7 @@ class PedidosRepositorioSupabase implements PedidosRepositorio {
       'repartidor:perfiles!pedidos_repartidor_id_fkey(nombre, apellidos), '
       'detalles:detalles_pedido(id, servicio_id, cantidad, tamano, material, acabado, especificaciones, '
       'precio_unitario_aprobado, subtotal, servicio:servicios(nombre, unidad, estado_activo)), '
-      'pagos(id, pedido_id, monto, estado, metodo, referencia, fecha_creacion, fecha_confirmacion, motivo_rechazo)';
+      'pagos(id, pedido_id, monto, estado, metodo, referencia, fecha_creacion, fecha_confirmacion, motivo_rechazo, comprobante_ruta)';
 
   @override
   Future<List<Pedido>> listar(FiltroPedidos f) => intentar(() async {

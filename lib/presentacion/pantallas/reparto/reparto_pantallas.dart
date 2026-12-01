@@ -6,11 +6,11 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../../core/errores.dart';
 import '../../../core/formato.dart';
 import '../../../core/tema/tema.dart';
 import '../../../dominio/entidades/pago.dart';
 import '../../../dominio/entidades/perfil.dart';
+import '../../../dominio/entidades/evidencia.dart';
 import '../../../dominio/entidades/reparto.dart';
 import '../../../dominio/entidades/varios.dart';
 import '../../../dominio/reglas/estados_pedido.dart';
@@ -19,12 +19,14 @@ import '../../../dominio/reglas/panel_operacion.dart';
 import '../../../dominio/reglas/ruta_repartidor.dart';
 import '../../../servicios/servicio_ubicacion.dart' show PosicionGps;
 import '../../componentes/componentes.dart';
+import '../../componentes/evidencias.dart';
 import '../../componentes/seguimiento_pedido.dart';
 import '../../componentes/mapa.dart';
 import '../../proveedores/base.dart';
 import '../../proveedores/datos.dart';
 import '../../proveedores/ubicacion.dart';
 import '../../../core/tema/iconos.dart';
+import 'evidencia_pantalla.dart';
 
 /// Mantiene la ubicación compartida en sincronía con los servicios en ruta.
 /// Vive en el AppShell del repartidor, así sigue activo al cambiar de pantalla.
@@ -748,6 +750,7 @@ class _DetalleServicio extends ConsumerWidget {
       cotizacionAceptada: s.total > 0,
     );
     final puedeCobrar = s.porCobrar && (s.estado.enRuta || s.estado == EstadoPedido.entregado);
+    final evidencias = ref.watch(evidenciasProvider(s.pedidoId)).valueOrNull ?? const <EvidenciaReparto>[];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
@@ -839,37 +842,7 @@ class _DetalleServicio extends ConsumerWidget {
               ]),
             ),
             const SizedBox(height: 16),
-            for (final destino in avances) ...[
-              Padding(
-                padding: const EdgeInsets.only(left: 6, bottom: 8),
-                child: Text(_mensajeConfirmacion(destino),
-                    style: context.textos.bodySmall?.copyWith(color: context.colores.neutro)),
-              ),
-              DeslizarParaConfirmar(
-                texto: s.estado.textoHacia(destino),
-                icono: estiloEstado(context, destino).icono,
-                color: destino == EstadoPedido.entregado ? context.colores.exito : null,
-                alConfirmar: () => ejecutarConAviso(context, () async {
-                  await ref.read(pedidosRepoProvider).cambiarEstado(s.pedidoId, destino);
-                  ref.invalidate(misServiciosProvider);
-                  ref.invalidate(resumenDashboardProvider);
-                }, exito: 'Listo: ${destino.etiqueta}.'),
-                alActivarAccesible: () async {
-                  final ok = await confirmar(
-                    context,
-                    titulo: s.estado.textoHacia(destino),
-                    mensaje: _mensajeConfirmacion(destino),
-                  );
-                  if (!ok || !context.mounted) return;
-                  await ejecutarConAviso(context, () async {
-                    await ref.read(pedidosRepoProvider).cambiarEstado(s.pedidoId, destino);
-                    ref.invalidate(misServiciosProvider);
-                    ref.invalidate(resumenDashboardProvider);
-                  }, exito: 'Listo: ${destino.etiqueta}.');
-                },
-              ),
-              const SizedBox(height: 14),
-            ],
+            for (final destino in avances) ..._pasoHacia(context, ref, destino, evidencias),
             if (puedeCobrar)
               BotonAccion(
                 texto: 'Registrar cobro',
@@ -881,6 +854,71 @@ class _DetalleServicio extends ConsumerWidget {
         ),
       ],
     );
+  }
+
+  Future<void> _avanzar(BuildContext context, WidgetRef ref, EstadoPedido destino) =>
+      ejecutarConAviso(context, () async {
+        await ref.read(pedidosRepoProvider).cambiarEstado(servicio.pedidoId, destino);
+        ref.invalidate(misServiciosProvider);
+        ref.invalidate(resumenDashboardProvider);
+      }, exito: 'Listo: ${destino.etiqueta}.');
+
+  /// Lo necesario para pasar a [destino]: la evidencia (si se exige) y el
+  /// deslizador para confirmar, que se desbloquea al tener la evidencia.
+  List<Widget> _pasoHacia(BuildContext context, WidgetRef ref, EstadoPedido destino, List<EvidenciaReparto> evidencias) {
+    final s = servicio;
+    final req = evidenciaRequerida(s.estado.valor, destino.valor);
+    final evidencia = req == null ? null : evidencias.where((e) => e.tipo == req).firstOrNull;
+    final bloqueado = req != null && evidencia == null;
+    return [
+      if (req != null) ...[
+        _BloqueEvidencia(servicio: s, tipo: req, evidencia: evidencia),
+        const SizedBox(height: 12),
+      ],
+      Padding(
+        padding: const EdgeInsets.only(left: 6, bottom: 8),
+        child: Text(
+          bloqueado ? 'Se desbloquea al guardar la evidencia.' : _mensajeConfirmacion(destino),
+          style: context.textos.bodySmall?.copyWith(color: context.colores.neutro),
+        ),
+      ),
+      AnimatedSwitcher(
+        duration: const Duration(milliseconds: 250),
+        child: bloqueado
+            ? Container(
+                key: const ValueKey('bloqueado'),
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: context.colores.neutroSuave, borderRadius: BorderRadius.circular(30)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Ic.lock, size: 18, color: context.colores.neutro),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(s.estado.textoHacia(destino),
+                        overflow: TextOverflow.ellipsis,
+                        style: context.textos.titleSmall?.copyWith(color: context.colores.neutro)),
+                  ),
+                ]),
+              )
+            : DeslizarParaConfirmar(
+                key: ValueKey('deslizar-${destino.valor}'),
+                texto: s.estado.textoHacia(destino),
+                icono: estiloEstado(context, destino).icono,
+                color: destino == EstadoPedido.entregado ? context.colores.exito : null,
+                alConfirmar: () => _avanzar(context, ref, destino),
+                alActivarAccesible: () async {
+                  final ok = await confirmar(
+                    context,
+                    titulo: s.estado.textoHacia(destino),
+                    mensaje: _mensajeConfirmacion(destino),
+                  );
+                  if (!ok || !context.mounted) return;
+                  await _avanzar(context, ref, destino);
+                },
+              ),
+      ),
+      const SizedBox(height: 14),
+    ];
   }
 
   String _mensajeConfirmacion(EstadoPedido destino) => switch (destino) {
@@ -896,45 +934,244 @@ class _DetalleServicio extends ConsumerWidget {
 
   Future<void> _registrarCobro(BuildContext context, WidgetRef ref) async {
     final s = servicio;
-    var metodo = s.metodoPago == 'tarjeta_entrega' ? 'tarjeta_entrega' : 'efectivo';
-    final control = TextEditingController(text: (s.saldo ?? 0).toStringAsFixed(2));
-    final ok = await showDialog<bool>(
+    final r = await showModalBottomSheet<({String metodo, double monto, String? folio})>(
       context: context,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setStateDialogo) => AlertDialog(
-          title: const Text('Registrar cobro'),
-          content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            SegmentedButton<String>(
-              segments: const [
-                ButtonSegment(value: 'efectivo', label: Text('Efectivo'), icon: Icon(Ic.payments)),
-                ButtonSegment(value: 'tarjeta_entrega', label: Text('Terminal'), icon: Icon(Ic.creditCard)),
-              ],
-              selected: {metodo},
-              onSelectionChanged: (v) => setStateDialogo(() => metodo = v.first),
-            ),
-            const SizedBox(height: 14),
-            TextField(
-              controller: control,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: InputDecoration(labelText: 'Monto recibido', prefixText: '\$ ', helperText: 'Saldo: ${Formato.dinero(s.saldo)}'),
-            ),
-          ]),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancelar')),
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Registrar')),
-          ],
-        ),
-      ),
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _HojaCobro(saldo: s.saldo ?? 0, metodoInicial: s.metodoPago),
     );
-    if (ok != true || !context.mounted) return;
-    final monto = double.tryParse(control.text.replaceAll(',', '.').trim());
-    if (monto == null || monto <= 0) {
-      mostrarError(context, const ErrorApp('Escribe un monto válido.'));
-      return;
-    }
+    if (r == null || !context.mounted) return;
     await ejecutarConAviso(context, () async {
-      await ref.read(pagosRepoProvider).registrar(s.pedidoId, metodo: metodo, monto: monto, referencia: 'Cobrado por repartidor');
+      await ref.read(pagosRepoProvider).registrar(
+            s.pedidoId,
+            metodo: r.metodo,
+            monto: r.monto,
+            referencia: r.folio == null || r.folio!.isEmpty ? 'Cobrado por repartidor' : 'Terminal · folio ${r.folio}',
+          );
       ref.invalidate(misServiciosProvider);
     }, exito: 'Cobro registrado.');
+  }
+}
+
+/// Tarjeta de evidencia dentro del servicio: pendiente (botón grande para
+/// tomarla) o lista (miniatura, datos y opción de repetirla).
+class _BloqueEvidencia extends StatelessWidget {
+  const _BloqueEvidencia({required this.servicio, required this.tipo, required this.evidencia});
+  final ServicioRuta servicio;
+  final TipoEvidencia tipo;
+  final EvidenciaReparto? evidencia;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    final e = evidencia;
+    final esEntrega = tipo == TipoEvidencia.entrega;
+    if (e == null) {
+      return Tarjeta(
+        color: c.atencionSuave,
+        onTap: () => capturarEvidencia(context, servicio, tipo),
+        child: Row(children: [
+          IconoDegradado(Ic.camara, color: c.atencion, tamano: 48),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(esEntrega ? 'Toma la evidencia de entrega' : 'Toma la evidencia de recolección',
+                  style: context.textos.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+              const SizedBox(height: 2),
+              Text(
+                esEntrega
+                    ? 'Foto, quién recibió y el código del cliente.'
+                    : 'Foto de las bolsas y cuántas prendas llevas.',
+                style: context.textos.bodySmall,
+              ),
+            ]),
+          ),
+          Icon(Ic.chevronRight, color: c.atencion),
+        ]),
+      );
+    }
+    return Tarjeta(
+      color: c.exitoSuave,
+      child: Row(children: [
+        FotoPrivada(e.fotoRuta, alto: 64, ancho: 64, radio: 12),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Icon(Ic.escudoCheck, size: 18, color: c.exito),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text('Evidencia guardada',
+                    style: context.textos.titleSmall?.copyWith(fontWeight: FontWeight.w800, color: c.exito)),
+              ),
+            ]),
+            Text(
+              [
+                Formato.fechaHora(e.fecha),
+                if (e.recibio != null) 'Recibió ${e.recibio}',
+                if (e.prendas != null) '${e.prendas} prendas',
+                if (e.codigoVerificado) 'con código',
+              ].join(' · '),
+              style: context.textos.bodySmall,
+            ),
+          ]),
+        ),
+        TextButton(onPressed: () => capturarEvidencia(context, servicio, tipo), child: const Text('Repetir')),
+      ]),
+    );
+  }
+}
+
+/// Cobro contra entrega: efectivo (con cálculo del cambio) o terminal.
+class _HojaCobro extends StatefulWidget {
+  const _HojaCobro({required this.saldo, required this.metodoInicial});
+  final double saldo;
+  final String metodoInicial;
+
+  @override
+  State<_HojaCobro> createState() => _HojaCobroState();
+}
+
+class _HojaCobroState extends State<_HojaCobro> {
+  late String _metodo = widget.metodoInicial == 'tarjeta_entrega' ? 'tarjeta_entrega' : 'efectivo';
+  late final _monto = TextEditingController(text: widget.saldo.toStringAsFixed(2));
+  final _pagaCon = TextEditingController();
+  final _folio = TextEditingController();
+
+  @override
+  void dispose() {
+    _monto.dispose();
+    _pagaCon.dispose();
+    _folio.dispose();
+    super.dispose();
+  }
+
+  double? _num(String t) => double.tryParse(t.replaceAll(',', '.').replaceAll(r'$', '').trim());
+
+  /// Billetes con los que probablemente pagará (mayores que el monto).
+  List<double> get _sugerencias {
+    final m = _num(_monto.text) ?? widget.saldo;
+    final opciones = <double>{};
+    for (final b in const [50.0, 100.0, 200.0, 500.0, 1000.0]) {
+      if (b >= m) opciones.add(b);
+      if (opciones.length == 3) break;
+    }
+    final redondo = (m / 100).ceil() * 100.0;
+    if (redondo > m) opciones.add(redondo);
+    return (opciones.toList()..sort()).take(4).toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    final monto = _num(_monto.text);
+    final pagaCon = _num(_pagaCon.text);
+    final cambio = (monto != null && pagaCon != null) ? pagaCon - monto : null;
+    final montoValido = monto != null && monto > 0 && monto <= widget.saldo + 0.001;
+    final efectivo = _metodo == 'efectivo';
+
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
+      child: SingleChildScrollView(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            IconoDegradado(Ic.monedas, color: c.exito, tamano: 42),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Registrar cobro', style: context.textos.titleLarge),
+                Text('Por cobrar: ${Formato.dinero(widget.saldo)}',
+                    style: context.textos.bodySmall?.copyWith(color: c.neutro)),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 16),
+          SegmentedButton<String>(
+            segments: const [
+              ButtonSegment(value: 'efectivo', label: Text('Efectivo'), icon: Icon(Ic.billete)),
+              ButtonSegment(value: 'tarjeta_entrega', label: Text('Terminal'), icon: Icon(Ic.creditCard)),
+            ],
+            selected: {_metodo},
+            onSelectionChanged: (v) => setState(() => _metodo = v.first),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: _monto,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Monto que cobras',
+              prefixText: r'$ ',
+              errorText: _monto.text.isEmpty || montoValido ? null : 'Entre \$1 y ${Formato.dinero(widget.saldo)}',
+            ),
+          ),
+          if (efectivo) ...[
+            const SizedBox(height: 14),
+            Text('¿Con cuánto paga?', style: context.textos.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(spacing: 8, runSpacing: 8, children: [
+              ChoiceChip(
+                label: const Text('Exacto'),
+                selected: pagaCon != null && monto != null && (pagaCon - monto).abs() < 0.005,
+                onSelected: (_) => setState(() => _pagaCon.text = _monto.text),
+              ),
+              for (final b in _sugerencias)
+                ChoiceChip(
+                  label: Text(Formato.dinero(b)),
+                  selected: pagaCon == b,
+                  onSelected: (_) => setState(() => _pagaCon.text = b.toStringAsFixed(0)),
+                ),
+            ]),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _pagaCon,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              onChanged: (_) => setState(() {}),
+              decoration: const InputDecoration(labelText: 'Otro monto', prefixText: r'$ '),
+            ),
+            const SizedBox(height: 12),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              child: cambio == null
+                  ? const SizedBox.shrink()
+                  : Container(
+                      key: ValueKey(cambio < 0),
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: cambio < 0 ? c.peligroSuave : c.exitoSuave,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Row(children: [
+                        Icon(cambio < 0 ? Ic.alerta : Ic.vuelto, color: cambio < 0 ? c.peligro : c.exito),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(cambio < 0 ? 'Le faltan ${Formato.dinero(-cambio)}' : 'Cambio a entregar',
+                              style: context.textos.titleSmall),
+                        ),
+                        if (cambio >= 0)
+                          Text(Formato.dinero(cambio),
+                              style: context.textos.headlineSmall?.copyWith(color: c.exito, fontWeight: FontWeight.w900)),
+                      ]),
+                    ),
+            ),
+          ] else ...[
+            const SizedBox(height: 12),
+            TextField(
+              controller: _folio,
+              decoration: const InputDecoration(labelText: 'Folio del ticket (opcional)', prefixIcon: Icon(Ic.numeral)),
+            ),
+          ],
+          const SizedBox(height: 18),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+            onPressed: !montoValido || (efectivo && cambio != null && cambio < 0)
+                ? null
+                : () => Navigator.pop(context, (metodo: _metodo, monto: monto, folio: efectivo ? null : _folio.text.trim())),
+            icon: const Icon(Ic.check),
+            label: Text(montoValido ? 'Registrar ${Formato.dinero(monto)}' : 'Registrar'),
+          ),
+        ]),
+      ),
+    );
   }
 }

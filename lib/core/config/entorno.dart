@@ -25,6 +25,9 @@ class Entorno {
   /// Bucket privado de archivos de pedidos.
   static const String bucketArchivos = 'archivos-pedidos';
 
+  /// Bucket privado de fotos de evidencia y comprobantes de transferencia.
+  static const String bucketEvidencias = 'evidencias';
+
   /// Vigencia de las URLs firmadas para descargar archivos.
   static const Duration vigenciaUrlFirmada = Duration(minutes: 10);
 
