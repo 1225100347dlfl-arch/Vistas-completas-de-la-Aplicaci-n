@@ -100,7 +100,7 @@ versión 2.1 para la ficha de distribución se guardan en `docs/capturas/` (ver 
 
 ## Publicación y versiones
 
-- Ruta de distribución: **GitHub Releases** (APK firmado). Pasos completos en [docs/PUBLICACION.md](docs/PUBLICACION.md).
+- Ruta de distribución: **GitHub Releases** (APK firmado). Paso a paso en [docs/DISTRIBUCION.md](docs/DISTRIBUCION.md) (detalle técnico en [docs/PUBLICACION.md](docs/PUBLICACION.md)).
 - Notas de cada versión: [docs/NOTAS_VERSION.md](docs/NOTAS_VERSION.md).
 - Evidencias y pruebas con usuarios: [docs/EVIDENCIAS_PUBLICACION.md](docs/EVIDENCIAS_PUBLICACION.md) y [docs/PRUEBAS_USUARIOS.md](docs/PRUEBAS_USUARIOS.md).
 - Seguridad: el repositorio no incluye `key.properties`, keystores (`.jks`), `env/*.json` ni `google-services.json`
