@@ -6,9 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/errores.dart';
 import '../../../core/tema/tema.dart';
 import '../../../core/validadores.dart';
-import '../../../dominio/reglas/nivel_rol.dart';
 import '../../componentes/componentes.dart';
-import '../../componentes/seguimiento_pedido.dart';
 import '../../proveedores/base.dart';
 import '../../proveedores/sesion.dart';
 import '../../../core/tema/iconos.dart';
@@ -282,7 +280,6 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
   final _contrasena = TextEditingController();
   final _confirmacion = TextEditingController();
   bool _terminos = false;
-  NivelRol _tipo = NivelRol.cliente;
   bool _intentoEnviar = false;
   String? _error;
 
@@ -308,7 +305,6 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
             correo: _correo.text,
             telefono: _telefono.text,
             contrasena: _contrasena.text,
-            rolSolicitado: _tipo,
           );
       if (!mounted) return;
       if (!conSesion) {
@@ -318,8 +314,7 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
             icon: const Icon(Ic.markEmailRead, size: 40),
             title: const Text('Revisa tu correo'),
             content: Text('Te enviamos un enlace a ${_correo.text.trim()} para confirmar tu cuenta. '
-                'Después podrás iniciar sesión.'
-                '${_tipo == NivelRol.cliente ? '' : '\n\nTu solicitud para ser ${_tipo.etiqueta.toLowerCase()} quedó en revisión; mientras tanto entrarás como cliente.'}'),
+                'Después podrás iniciar sesión.'),
             actions: [FilledButton(onPressed: () => Navigator.pop(ctx), child: const Text('Entendido'))],
           ),
         );
@@ -399,9 +394,18 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
               validador: (v) => Validadores.confirmar(v, _contrasena.text),
               alEnviar: _registrar,
             ),
-            const SizedBox(height: 18),
-            SelectorTipoUsuario(valor: _tipo, alCambiar: (v) => setState(() => _tipo = v)),
-            const SizedBox(height: 10),
+            const SizedBox(height: 14),
+            Row(key: const Key('registro_aviso_cliente'), crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Ic.infoOutline, size: 18, color: context.colores.neutro),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Tu cuenta será de cliente. Las cuentas de repartidor y de administración las crea el administrador de LavaYa.',
+                  style: context.textos.bodySmall?.copyWith(color: context.colores.neutro),
+                ),
+              ),
+            ]),
+            const SizedBox(height: 6),
             CheckboxListTile(
               key: const Key('registro_terminos'),
               value: _terminos,
@@ -608,74 +612,5 @@ class CuentaInactivaPantalla extends ConsumerWidget {
         ),
       ),
     );
-  }
-}
-
-
-/// "¿Cómo usarás LavaYa?" en el registro. Cliente queda activo al instante;
-/// repartidor y administrador son una solicitud que aprueba administración.
-class SelectorTipoUsuario extends StatelessWidget {
-  const SelectorTipoUsuario({super.key, required this.valor, required this.alCambiar});
-  final NivelRol valor;
-  final ValueChanged<NivelRol> alCambiar;
-
-  static const opciones = [
-    (NivelRol.cliente, Ic.shoppingBag, 'Cliente', 'Solicito recolección y entrega de mi ropa.'),
-    (NivelRol.repartidor, Ic.deliveryDining, 'Repartidor', 'Recojo y entrego pedidos. Requiere aprobación.'),
-    (NivelRol.administrador, Ic.adminPanelSettings, 'Administrador',
-        'Gestiono la lavandería. Requiere aprobación.'),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Text('¿Cómo usarás LavaYa?', style: context.textos.titleSmall),
-      const SizedBox(height: 8),
-      for (final (nivel, icono, titulo, descripcion) in opciones)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Semantics(
-            selected: nivel == valor,
-            button: true,
-            child: InkWell(
-              key: Key('registro_tipo_${nivel.valor}'),
-              borderRadius: BorderRadius.circular(16),
-              onTap: () => alCambiar(nivel),
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 180),
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(16),
-                  color: nivel == valor ? context.esquema.primaryContainer : null,
-                  border: Border.all(
-                    color: nivel == valor ? context.esquema.primary : context.esquema.outlineVariant,
-                    width: nivel == valor ? 2 : 1,
-                  ),
-                ),
-                child: Row(children: [
-                  Icon(icono, color: nivel == valor ? context.esquema.primary : context.colores.neutro),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(titulo, style: context.textos.titleSmall),
-                      Text(descripcion, style: context.textos.bodySmall?.copyWith(color: context.colores.neutro)),
-                    ]),
-                  ),
-                  Icon(nivel == valor ? Ic.radioButtonChecked : Ic.radioButtonOff,
-                      color: nivel == valor ? context.esquema.primary : context.colores.neutro),
-                ]),
-              ),
-            ),
-          ),
-        ),
-      if (valor != NivelRol.cliente)
-        AvisoCaja(
-          icono: Ic.hourglassTop,
-          color: context.colores.info,
-          fondo: context.colores.infoSuave,
-          texto: 'Un administrador revisará tu solicitud. Mientras tanto podrás entrar como cliente '
-              'y te avisaremos cuando la aprueben.',
-        ),
-    ]);
   }
 }

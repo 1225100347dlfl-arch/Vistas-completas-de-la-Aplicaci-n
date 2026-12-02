@@ -106,19 +106,18 @@ void main() {
       expect(find.text('Revisa tu correo'), findsOneWidget);
     });
 
-    testWidgets('elegir repartidor se envía como solicitud y avisa que requiere aprobación', (t) async {
+    testWidgets('el registro no deja elegir rol: siempre crea una cuenta de cliente', (t) async {
       t.view.physicalSize = const Size(1200, 3000);
       addTearDown(t.view.resetPhysicalSize);
       await t.pumpWidget(_app(const RegistroPantalla(), overrides: base()));
+      expect(find.byKey(const Key('registro_tipo_repartidor')), findsNothing);
+      expect(find.text('Administrador'), findsNothing);
+      expect(find.byKey(const Key('registro_aviso_cliente')), findsOneWidget);
       await llenar(t);
-      await t.tap(find.byKey(const Key('registro_tipo_repartidor')));
-      await t.pump();
-      expect(find.textContaining('Un administrador revisará tu solicitud'), findsOneWidget);
       await t.tap(find.byKey(const Key('registro_terminos')));
       await t.tap(find.byKey(const Key('registro_crear')));
       await t.pumpAndSettle();
-      expect(auth.ultimoRolSolicitado, NivelRol.repartidor);
-      expect(find.textContaining('en revisión'), findsOneWidget);
+      expect(auth.ultimoRolSolicitado, NivelRol.cliente);
     });
   });
 

@@ -9,40 +9,85 @@ import 'core/config/entorno.dart';
 import 'datos/supabase/almacenamiento_sesion_seguro.dart';
 import 'presentacion/proveedores/base.dart';
 import 'core/tema/iconos.dart';
+import 'presentacion/pantallas/splash_pantalla.dart';
 
-Future<void> main() async {
+/// Arranque: lo primero que se dibuja es la lavadora (igual que la pantalla
+/// nativa de Android, así que no se ve ninguna pantalla azul vacía). Mientras
+/// gira, se preparan Supabase, las notificaciones y los formatos de fecha;
+/// al terminar se cambia a la app sin que se note el paso.
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
   _instalarRedDeSeguridad();
-  await initializeDateFormatting('es_MX');
+  runApp(const _Arranque());
+}
 
-  if (!Entorno.configurado) {
-    runApp(const ErrorConfiguracionApp(
-      'Faltan SUPABASE_URL y SUPABASE_ANON_KEY.\n\n'
-      'Ejecuta la app con:\nflutter run --dart-define-from-file=env/dev.json',
-    ));
-    return;
+class _Arranque extends StatefulWidget {
+  const _Arranque();
+
+  @override
+  State<_Arranque> createState() => _ArranqueState();
+}
+
+class _ArranqueState extends State<_Arranque> {
+  Widget? _app;
+
+  @override
+  void initState() {
+    super.initState();
+    _preparar();
   }
-  if (Entorno.pareceClaveDeServicio) {
-    runApp(const ErrorConfiguracionApp(
-      'La clave configurada es una clave secreta (service_role). Nunca debe ir en la app.\n\n'
-      'Usa la clave pública "anon" o "publishable" del proyecto.',
-    ));
-    return;
+
+  Future<void> _preparar() async {
+    final Widget app;
+    if (!Entorno.configurado) {
+      app = const ErrorConfiguracionApp(
+        'Faltan SUPABASE_URL y SUPABASE_ANON_KEY.\n\n'
+        'Ejecuta la app con:\nflutter run --dart-define-from-file=env/dev.json',
+      );
+    } else if (Entorno.pareceClaveDeServicio) {
+      app = const ErrorConfiguracionApp(
+        'La clave configurada es una clave secreta (service_role). Nunca debe ir en la app.\n\n'
+        'Usa la clave pública "anon" o "publishable" del proyecto.',
+      );
+    } else {
+      try {
+        await initializeDateFormatting('es_MX');
+        await Supabase.initialize(
+          url: Entorno.supabaseUrl,
+          anonKey: Entorno.supabaseAnonKey,
+          authOptions: FlutterAuthClientOptions(
+            authFlowType: AuthFlowType.pkce,
+            localStorage: AlmacenamientoSesionSeguro(),
+          ),
+        );
+      } catch (e) {
+        debugPrint('LavaYa · no se pudo iniciar Supabase: $e');
+        if (mounted) {
+          setState(() => _app = const ErrorConfiguracionApp(
+              'No se pudo preparar la app. Cierra LavaYa y vuelve a abrirla.'));
+        }
+        return;
+      }
+      final contenedor = ProviderContainer();
+      try {
+        // Las notificaciones no deben detener el arranque (p. ej. sin internet).
+        await contenedor.read(servicioPushProvider).inicializar().timeout(const Duration(seconds: 8));
+      } catch (e) {
+        debugPrint('LavaYa · notificaciones no disponibles al iniciar: $e');
+      }
+      app = UncontrolledProviderScope(container: contenedor, child: const LavaYaApp());
+    }
+    if (mounted) setState(() => _app = app);
   }
 
-  await Supabase.initialize(
-    url: Entorno.supabaseUrl,
-    anonKey: Entorno.supabaseAnonKey,
-    authOptions: FlutterAuthClientOptions(
-      authFlowType: AuthFlowType.pkce,
-      localStorage: AlmacenamientoSesionSeguro(),
-    ),
-  );
-
-  final contenedor = ProviderContainer();
-  await contenedor.read(servicioPushProvider).inicializar();
-
-  runApp(UncontrolledProviderScope(container: contenedor, child: const LavaYaApp()));
+  @override
+  Widget build(BuildContext context) {
+    return _app ??
+        const MaterialApp(
+          debugShowCheckedModeBanner: false,
+          home: VistaCargaLavadora(),
+        );
+  }
 }
 
 /// Si alguna parte de una pantalla falla al dibujarse, en lugar de la

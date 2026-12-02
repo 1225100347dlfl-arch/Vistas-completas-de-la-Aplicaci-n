@@ -7,12 +7,8 @@ import '../../core/tema/iconos.dart';
 import '../../core/tema/tema.dart';
 import '../proveedores/sesion.dart';
 
-/// Pantalla de carga: continúa el degradado de la pantalla nativa de Android
-/// (sin destello blanco) y muestra burbujas que suben, olas en la parte baja,
-/// el logotipo con un anillo de progreso que gira y mensajes que cambian.
-/// Mientras tanto se comprueba la sesión; el router redirige al terminar.
-///
-/// Si el teléfono tiene activado "reducir movimiento", todo queda quieto.
+/// Pantalla de carga del router: muestra la lavadora mientras se comprueba la
+/// sesión; el router redirige al terminar.
 class SplashPantalla extends ConsumerStatefulWidget {
   const SplashPantalla({super.key});
 
@@ -20,14 +16,73 @@ class SplashPantalla extends ConsumerStatefulWidget {
   ConsumerState<SplashPantalla> createState() => _SplashPantallaState();
 }
 
-class _SplashPantallaState extends ConsumerState<SplashPantalla> with TickerProviderStateMixin {
-  /// Entrada única (logo, nombre, pie).
-  late final AnimationController _entrada =
-      AnimationController(vsync: this, duration: const Duration(milliseconds: 1300))..forward();
+class _SplashPantallaState extends ConsumerState<SplashPantalla> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(sesionProvider).iniciar());
+  }
 
-  /// Movimiento continuo (burbujas, olas, anillo).
-  late final AnimationController _ciclo =
-      AnimationController(vsync: this, duration: const Duration(seconds: 6))..repeat();
+  @override
+  Widget build(BuildContext context) {
+    final sesion = ref.watch(sesionProvider);
+    final error = sesion.estado == EstadoSesion.error;
+    return VistaCargaLavadora(
+      // Si la app ya mostró la lavadora mientras arrancaba, no se repite la entrada.
+      continuar: VistaCargaLavadora.yaMostrada,
+      error: error ? (sesion.error ?? 'No se pudo iniciar.') : null,
+      alReintentar: () => ref.read(sesionProvider).reintentar(),
+    );
+  }
+}
+
+/// La lavadora que gira, burbujas, olas y mensajes. No depende de Supabase ni
+/// de Riverpod, así que se dibuja desde el primer cuadro de la app.
+///
+/// Arranca exactamente igual que la pantalla nativa de Android (fondo azul
+/// liso y la lavadora quieta al centro, al 80 %), por eso no se ve ninguna
+/// pantalla azul vacía: la lavadora crece, se pone a girar y aparecen el
+/// degradado y los textos.
+///
+/// Si el teléfono tiene activado "reducir movimiento", todo queda quieto.
+class VistaCargaLavadora extends StatefulWidget {
+  const VistaCargaLavadora({super.key, this.continuar = false, this.error, this.alReintentar});
+
+  /// true cuando la lavadora ya estaba en pantalla (no repetir la entrada).
+  final bool continuar;
+  final String? error;
+  final VoidCallback? alReintentar;
+
+  /// Se marca la primera vez que se dibuja, para que la pantalla de carga del
+  /// router continúe la animación en lugar de empezarla otra vez.
+  static bool yaMostrada = false;
+
+  /// Dónde iba la animación al cambiar de la pantalla de arranque a la del
+  /// router, para seguir justo desde ahí (sin saltos).
+  static double _entradaPrevia = 0;
+  static double _cicloPrevio = 0;
+
+  /// Tamaño con que la dibuja Android al abrir la app (ver res/drawable).
+  static const escalaNativa = 0.8;
+
+  @override
+  State<VistaCargaLavadora> createState() => _VistaCargaLavadoraState();
+}
+
+class _VistaCargaLavadoraState extends State<VistaCargaLavadora> with TickerProviderStateMixin {
+  /// Entrada única (crecer, degradado, nombre, pie).
+  late final AnimationController _entrada = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1300),
+    value: widget.continuar ? VistaCargaLavadora._entradaPrevia : 0,
+  )..forward();
+
+  /// Movimiento continuo (burbujas, olas, tambor).
+  late final AnimationController _ciclo = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 6),
+    value: widget.continuar ? VistaCargaLavadora._cicloPrevio : 0,
+  )..repeat();
 
   static const _mensajes = [
     'Recolección y entrega a domicilio',
@@ -44,7 +99,7 @@ class _SplashPantallaState extends ConsumerState<SplashPantalla> with TickerProv
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => ref.read(sesionProvider).iniciar());
+    VistaCargaLavadora.yaMostrada = true;
     _rotarMensajes();
   }
 
@@ -68,6 +123,8 @@ class _SplashPantallaState extends ConsumerState<SplashPantalla> with TickerProv
 
   @override
   void dispose() {
+    VistaCargaLavadora._entradaPrevia = _entrada.value;
+    VistaCargaLavadora._cicloPrevio = _ciclo.value;
     _entrada.dispose();
     _ciclo.dispose();
     super.dispose();
@@ -75,81 +132,98 @@ class _SplashPantallaState extends ConsumerState<SplashPantalla> with TickerProv
 
   @override
   Widget build(BuildContext context) {
-    final sesion = ref.watch(sesionProvider);
-    final logo = _tramo(0, 0.3, Curves.easeOutBack);
+    final crecer = _tramo(0, 0.35, Curves.easeOutBack);
+    final degradado = _tramo(0, 0.4);
     final nombre = _tramo(0.25, 0.7);
     final pie = _tramo(0.55, 1);
-    final error = sesion.estado == EstadoSesion.error;
+    final error = widget.error;
+    const tamano = Size(150, 172);
 
     return Scaffold(
+      // Mismo azul liso que la pantalla nativa; el degradado aparece encima.
       backgroundColor: const Color(0xFF1B55A0),
-      body: Container(
-        width: double.infinity,
-        decoration: const BoxDecoration(gradient: PaletaLava.degradado),
-        child: Stack(children: [
-          // Burbujas y olas decorativas (no se leen con el lector de pantalla).
-          Positioned.fill(
+      body: Stack(children: [
+        Positioned.fill(
+          child: FadeTransition(
+            opacity: degradado,
+            child: const DecoratedBox(decoration: BoxDecoration(gradient: PaletaLava.degradado)),
+          ),
+        ),
+        // Burbujas y olas decorativas (no se leen con el lector de pantalla).
+        Positioned.fill(
+          child: FadeTransition(
+            opacity: degradado,
             child: ExcludeSemantics(
+              child: RepaintBoundary(child: CustomPaint(painter: _PintorAgua(_ciclo))),
+            ),
+          ),
+        ),
+        // La lavadora va exactamente al centro de la pantalla, como en Android.
+        Center(
+          child: ScaleTransition(
+            scale: Tween<double>(begin: VistaCargaLavadora.escalaNativa, end: 1).animate(crecer),
+            child: Semantics(
+              label: 'Logotipo de LavaYa',
               child: RepaintBoundary(
-                child: CustomPaint(painter: _PintorAgua(_ciclo)),
+                child: CustomPaint(size: tamano, painter: _PintorLavadora(_ciclo, encendida: error == null)),
               ),
             ),
           ),
-          SafeArea(
-            child: Column(children: [
-              const Spacer(flex: 3),
-              FadeTransition(
-                opacity: _tramo(0, 0.15, Curves.easeOut),
-                child: ScaleTransition(
-                  scale: Tween<double>(begin: 0.85, end: 1).animate(logo),
-                  child: Semantics(
-                    label: 'Logotipo de LavaYa',
-                    child: RepaintBoundary(
-                      child: CustomPaint(
-                        size: const Size(150, 172),
-                        painter: _PintorLavadora(_ciclo, encendida: !error),
+        ),
+        // Nombre y mensajes, debajo de la lavadora.
+        Positioned.fill(
+          child: LayoutBuilder(
+            builder: (context, caja) => Padding(
+              padding: EdgeInsets.only(top: caja.maxHeight / 2 + tamano.height / 2 + 26),
+              child: Column(children: [
+                FadeTransition(
+                  opacity: nombre,
+                  child: SlideTransition(
+                    position: Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero).animate(nombre),
+                    child: const Text('LavaYa',
+                        style: TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w900, letterSpacing: -1.2)),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FadeTransition(
+                  opacity: pie,
+                  child: SizedBox(
+                    height: 44,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 450),
+                      transitionBuilder: (hijo, anim) => FadeTransition(
+                        opacity: anim,
+                        child: SlideTransition(
+                          position: Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(anim),
+                          child: hijo,
+                        ),
+                      ),
+                      child: Padding(
+                        key: ValueKey(_mensaje),
+                        padding: const EdgeInsets.symmetric(horizontal: 32),
+                        child: Text(_mensajes[_mensaje],
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 16, height: 1.3)),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(height: 26),
-              FadeTransition(
-                opacity: nombre,
-                child: SlideTransition(
-                  position: Tween<Offset>(begin: const Offset(0, 0.4), end: Offset.zero).animate(nombre),
-                  child: const Text('LavaYa',
-                      style: TextStyle(color: Colors.white, fontSize: 44, fontWeight: FontWeight.w900, letterSpacing: -1.2)),
-                ),
-              ),
-              const SizedBox(height: 8),
-              FadeTransition(
+              ]),
+            ),
+          ),
+        ),
+        // Pie: "Preparando todo…" o el aviso de error con Reintentar.
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 40),
+              child: FadeTransition(
                 opacity: pie,
-                child: SizedBox(
-                  height: 44,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 450),
-                    transitionBuilder: (hijo, anim) => FadeTransition(
-                      opacity: anim,
-                      child: SlideTransition(
-                        position: Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(anim),
-                        child: hijo,
-                      ),
-                    ),
-                    child: Padding(
-                      key: ValueKey(_mensaje),
-                      padding: const EdgeInsets.symmetric(horizontal: 32),
-                      child: Text(_mensajes[_mensaje],
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(color: Color(0xE6FFFFFF), fontSize: 16, height: 1.3)),
-                    ),
-                  ),
-                ),
-              ),
-              const Spacer(flex: 3),
-              FadeTransition(
-                opacity: pie,
-                child: error
+                child: error != null
                     ? Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 28),
                         child: Container(
@@ -159,33 +233,35 @@ class _SplashPantallaState extends ConsumerState<SplashPantalla> with TickerProv
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
                           ),
-                          child: Column(children: [
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
                             const Icon(Ic.wifiOff, color: Colors.white, size: 30),
                             const SizedBox(height: 10),
-                            Text(sesion.error ?? 'No se pudo iniciar.',
+                            Text(error,
                                 textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 15)),
-                            const SizedBox(height: 14),
-                            FilledButton.icon(
-                              style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.white, foregroundColor: PaletaLava.primario),
-                              onPressed: () => ref.read(sesionProvider).reintentar(),
-                              icon: const Icon(Ic.refresh),
-                              label: const Text('Reintentar'),
-                            ),
+                            if (widget.alReintentar != null) ...[
+                              const SizedBox(height: 14),
+                              FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                    backgroundColor: Colors.white, foregroundColor: PaletaLava.primario),
+                                onPressed: widget.alReintentar,
+                                icon: const Icon(Ic.refresh),
+                                label: const Text('Reintentar'),
+                              ),
+                            ],
                           ]),
                         ),
                       )
                     : Semantics(
                         label: 'Cargando',
                         child: const Text('Preparando todo…',
+                            textAlign: TextAlign.center,
                             style: TextStyle(color: Color(0xB3FFFFFF), fontSize: 13, letterSpacing: 0.3)),
                       ),
               ),
-              const SizedBox(height: 56),
-            ]),
+            ),
           ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
 }

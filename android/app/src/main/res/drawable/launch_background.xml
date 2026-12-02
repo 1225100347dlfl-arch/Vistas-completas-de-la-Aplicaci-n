@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Solo el fondo de marca, sin logotipo: la única pantalla de carga que se
-     ve es la de la lavadora animada (Flutter), sin destello blanco. -->
+<!-- Arranque en Android 6 a 11: fondo azul de marca con la lavadora al centro,
+     en el mismo lugar y tamaño en que la dibuja la pantalla de carga de Flutter,
+     para que el paso de una a otra no se note. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/fondo_splash" />
+    <item android:drawable="@color/lavaya_azul"/>
+    <item android:width="120dp" android:height="137.6dp" android:gravity="center"
+        android:drawable="@drawable/ic_splash_lavadora"/>
 </layer-list>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Degradado de marca (igual que la pantalla de carga de Flutter). -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:angle="315" android:startColor="@color/lavaya_azul" android:endColor="@color/lavaya_azul_claro" android:type="linear"/>
-</shape>

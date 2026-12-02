@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Icono vacío: en Android 12+ el sistema exige un icono en el arranque;
-     así no se ve una pantalla aparte y la animación de la lavadora (Flutter)
-     aparece directamente. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="1dp" android:height="1dp"
-    android:viewportWidth="1" android:viewportHeight="1">
-    <path android:fillColor="#00000000" android:pathData="M0,0h1v1h-1z"/>
-</vector>

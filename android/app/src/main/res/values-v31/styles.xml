@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Android 12+: el arranque del sistema queda solo con el color de fondo (sin icono),
-         para que se vea directamente la animación de la lavadora. -->
+    <!-- Android 12+: el sistema muestra la lavadora (quieta) sobre el azul de marca;
+         la pantalla de carga de Flutter la dibuja en el mismo lugar y la pone a girar. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowSplashScreenBackground">@color/lavaya_azul</item>
-        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_vacio</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_splash_lavadora_android12</item>
+        <item name="android:windowSplashScreenAnimationDuration">0</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
