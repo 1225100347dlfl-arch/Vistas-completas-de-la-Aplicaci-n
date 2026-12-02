@@ -1,11 +1,23 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Firma de publicación: los datos se leen de android/key.properties, que NO se
+// sube al repositorio (ver docs/PUBLICACION.md). Si no existe, la versión de
+// publicación se firma con la clave de depuración solo para poder probarla.
+val propiedadesFirma = Properties()
+val archivoFirma = rootProject.file("key.properties")
+val hayFirma = archivoFirma.exists()
+if (hayFirma) {
+    archivoFirma.inputStream().use { propiedadesFirma.load(it) }
+}
+
 android {
-    namespace = "com.example.lavaya"
+    namespace = "io.lavaya.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -31,11 +43,25 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hayFirma) {
+            create("release") {
+                keyAlias = propiedadesFirma.getProperty("keyAlias")
+                keyPassword = propiedadesFirma.getProperty("keyPassword")
+                storeFile = file(propiedadesFirma.getProperty("storeFile"))
+                storePassword = propiedadesFirma.getProperty("storePassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hayFirma) {
+                signingConfigs.getByName("release")
+            } else {
+                logger.warn("LavaYa: falta android/key.properties; el APK de publicación se firma con la clave de depuración (solo para pruebas).")
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

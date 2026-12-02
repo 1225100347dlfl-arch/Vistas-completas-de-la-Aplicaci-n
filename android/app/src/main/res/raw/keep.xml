@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La compilación de publicación elimina recursos que no ve usados desde el código
+     nativo. Estos se usan por nombre desde Dart (notificaciones), así que se conservan. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notificacion" />

@@ -1,7 +1,7 @@
 name: lavaya
 description: LavaYa - sistema de gestión de pedidos, cotizaciones y entregas (Flutter + Supabase).
 publish_to: "none"
-version: 2.0.0+2
+version: 2.1.0+3
 
 environment:
   sdk: ">=3.5.0 <4.0.0"
@@ -38,6 +38,7 @@ dependencies:
   printing: ^5.15.0
 
 dev_dependencies:
+  flutter_launcher_icons: ^0.14.4
   flutter_test:
     sdk: flutter
   integration_test:
@@ -52,3 +53,18 @@ flutter:
     - family: Lucide
       fonts:
         - asset: assets/fuentes/lucide.ttf
+
+# Íconos de la app (ya generados en el proyecto). Para regenerarlos después de
+# cambiar assets/icon/app_icon.png: dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  image_path: "assets/icon/app_icon.png"
+  adaptive_icon_background: "#1B55A0"
+  adaptive_icon_foreground: "assets/icon/app_icon_frente.png"
+  web:
+    generate: true
+    image_path: "assets/icon/app_icon.png"
+    background_color: "#1B55A0"
+    theme_color: "#1B55A0"

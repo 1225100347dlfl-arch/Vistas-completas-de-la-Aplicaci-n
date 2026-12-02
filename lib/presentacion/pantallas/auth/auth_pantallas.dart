@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/aviso_privacidad.dart';
 import '../../../core/errores.dart';
 import '../../../core/tema/tema.dart';
 import '../../../core/validadores.dart';
@@ -440,25 +441,71 @@ class _RegistroPantallaState extends ConsumerState<RegistroPantalla> {
   }
 }
 
+/// Abre el aviso de privacidad y los términos de uso (pantalla completa).
 void mostrarTerminos(BuildContext context) {
-  showDialog<void>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      title: const Text('Términos y aviso de privacidad'),
-      content: const SingleChildScrollView(
-        child: Text(
-          '1. Los precios finales se fijan en la cotización que aceptas; antes de aceptarla no hay cargo.\n\n'
-          '2. La fecha de entrega estimada depende de la carga de trabajo y se confirma al revisar tu pedido.\n\n'
-          '3. Puedes cancelar tu pedido mientras no hayas aceptado la cotización.\n\n'
-          '4. Guardamos tu nombre, correo, teléfono, direcciones y archivos solo para prestar el servicio. '
-          'Tus archivos son privados: solo tú y el personal autorizado pueden verlos.\n\n'
-          '5. Tu contraseña la administra Supabase Auth con un hash seguro; nadie puede leerla.\n\n'
-          '6. Puedes consultar y corregir tus datos en tu perfil.',
-        ),
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AvisoPrivacidadPantalla()));
+}
+
+/// Aviso de privacidad: qué datos usa la app, para qué, quién los ve y cómo
+/// ejercer tus derechos. El mismo texto está en docs/POLITICA_PRIVACIDAD.md.
+class AvisoPrivacidadPantalla extends StatelessWidget {
+  const AvisoPrivacidadPantalla({super.key});
+
+  static const _terminos = [
+    'El precio final es el de la cotización que aceptas; antes de aceptarla no hay cargo.',
+    'La fecha de entrega estimada depende de la carga de trabajo y se confirma al revisar tu pedido.',
+    'Puedes cancelar tu pedido mientras no hayas aceptado la cotización.',
+    'Al recibir tu pedido a domicilio, el repartidor toma una foto como evidencia y puede pedirte el código de entrega que ves en la app.',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colores;
+    Widget titulo(String t) => Padding(
+          padding: const EdgeInsets.only(top: 22, bottom: 8),
+          child: Text(t, style: context.textos.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+        );
+    Widget punto(String t, {String marca = '•'}) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            SizedBox(width: 22, child: Text(marca, style: TextStyle(color: context.esquema.primary, fontWeight: FontWeight.w800))),
+            Expanded(child: Text(t, style: context.textos.bodyMedium?.copyWith(height: 1.4))),
+          ]),
+        );
+    return Scaffold(
+      appBar: AppBar(title: const Text('Privacidad y términos')),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+        children: [
+          Centrado(
+            anchoMaximo: 720,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                IconoDegradado(Ic.verified, color: context.esquema.primary, tamano: 44),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Aviso de privacidad', style: context.textos.titleLarge),
+                    Text('Actualizado el $fechaAvisoPrivacidad',
+                        style: context.textos.bodySmall?.copyWith(color: c.neutro)),
+                  ]),
+                ),
+              ]),
+              for (final (t, parrafos) in seccionesAvisoPrivacidad) ...[
+                titulo(t),
+                if (parrafos.length == 1)
+                  Text(parrafos.first, style: context.textos.bodyMedium?.copyWith(height: 1.4))
+                else
+                  for (final p in parrafos) punto(p),
+              ],
+              titulo('Términos de uso'),
+              for (final (i, t) in _terminos.indexed) punto(t, marca: '${i + 1}.'),
+            ]),
+          ),
+        ],
       ),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cerrar'))],
-    ),
-  );
+    );
+  }
 }
 
 // =====================================================================

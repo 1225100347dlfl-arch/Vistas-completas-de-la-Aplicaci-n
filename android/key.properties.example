@@ -1,0 +1,7 @@
+# Copia este archivo como android/key.properties y escribe tus datos AHÍ (no aquí).
+# android/key.properties y el archivo .jks NUNCA se suben a GitHub (.gitignore los excluye).
+storePassword=REEMPLAZAR_LOCALMENTE
+keyPassword=REEMPLAZAR_LOCALMENTE
+keyAlias=upload
+# Ruta al keystore fuera del proyecto. En Windows usa diagonales normales:
+storeFile=C:/Users/TU_USUARIO/claves/lavaya-upload-keystore.jks

@@ -7,3 +7,13 @@ android/app/google-services.json
 ios/Runner/GoogleService-Info.plist
 supabase/.env
 supabase/functions/.env
+
+# Publicación: firma y secretos (manual de publicación, secc. 3.3)
+key.properties
+android/key.properties
+*.jks
+*.keystore
+.env
+# Paquetes generados: se adjuntan a GitHub Releases, no al código
+*.apk
+*.aab

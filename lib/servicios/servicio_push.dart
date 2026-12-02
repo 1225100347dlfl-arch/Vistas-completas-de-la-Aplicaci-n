@@ -69,7 +69,7 @@ class ServicioPush {
 
     await _local.initialize(
       settings: const InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        android: AndroidInitializationSettings('@drawable/ic_notificacion'),
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
           requestBadgePermission: false,
@@ -185,7 +185,7 @@ class ServicioPush {
           channelDescription: canal.description,
           importance: Importance.high,
           priority: Priority.high,
-          icon: '@mipmap/ic_launcher',
+          icon: '@drawable/ic_notificacion',
         ),
       ),
       payload: jsonEncode(m.data),

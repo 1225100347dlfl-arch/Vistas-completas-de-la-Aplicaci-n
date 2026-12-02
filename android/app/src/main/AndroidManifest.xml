@@ -9,6 +9,13 @@
         android:label="LavaYa"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Notificaciones push: ícono blanco y color de LavaYa. -->
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notificacion"/>
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/lavaya_azul"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -37,7 +44,7 @@
                 <category android:name="android.intent.category.BROWSABLE"/>
                 <data android:scheme="io.lavaya.app" android:host="login-callback"/>
                 <data android:scheme="io.lavaya.app" android:host="reset-password"/>
-                <!-- Regreso de Mercado Pago: io.lavaya.app://pago/pedidos/<id> -->
+                <!-- Regreso del pago en línea: io.lavaya.app://pago/pedidos/<id> -->
                 <data android:scheme="io.lavaya.app" android:host="pago"/>
             </intent-filter>
         </activity>
