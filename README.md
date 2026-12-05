@@ -57,7 +57,7 @@ Las imágenes están en [`docs/screenshots/`](docs/screenshots). Las de `screens
 | Seguridad local | `flutter_secure_storage 11` | Sesión cifrada con Android Keystore |
 | Reportes | `pdf` · `printing` | Comprobantes y reportes en PDF |
 | Pruebas | `flutter_test` · `integration_test` · SQL (PostgreSQL 16) | Pruebas unitarias, de widgets, de integración y 290 pruebas de RLS |
-| Distribución | APK firmado · **GitHub Releases** | Ruta de distribución actual (plan para Google Play en [docs/PUBLICACION.md](docs/PUBLICACION.md)) |
+| Distribución | APK firmado · **GitHub Releases** | Plataforma de distribución elegida: gratis, sin revisión y en el mismo repositorio ([docs/DISTRIBUCION.md](docs/DISTRIBUCION.md)) |
 
 ## Instalación
 
