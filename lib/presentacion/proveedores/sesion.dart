@@ -13,11 +13,25 @@ import '../../servicios/servicio_push.dart';
 import 'base.dart';
 
 /// Estados posibles de la sesión que el router usa para decidir la pantalla.
-enum EstadoSesion { iniciando, sinSesion, autenticado, recuperacion, inactivo, error }
+enum EstadoSesion {
+  /// La app está revisando si hay una sesión guardada.
+  iniciando,
+  /// No hay sesión: se muestra el inicio de sesión.
+  sinSesion,
+  /// Hay sesión y el perfil ya se cargó.
+  autenticado,
+  /// La persona abrió el enlace para cambiar su contraseña.
+  recuperacion,
+  /// La cuenta o su rol están desactivados.
+  inactivo,
+  /// No se pudo cargar el perfil.
+  error,
+}
 
 /// Estado global de la sesión. El router lo escucha para decidir a qué
 /// pantalla ir (splash, login, dashboard del rol, cuenta inactiva...).
 class SesionControlador extends ChangeNotifier {
+  /// Crea una instancia de [SesionControlador].
   SesionControlador({
     required AuthRepositorio auth,
     required PerfilesRepositorio perfiles,
@@ -38,6 +52,7 @@ class SesionControlador extends ChangeNotifier {
 
   /// true la primera vez que se abre la app (muestra las pantallas de bienvenida).
   bool _bienvenidaPendiente = false;
+  /// Indica si está bienvenida pendiente.
   bool get bienvenidaPendiente => _bienvenidaPendiente;
 
   static Future<bool> _leerBienvenidaPrefs() async {
@@ -56,6 +71,7 @@ class SesionControlador extends ChangeNotifier {
     } catch (_) {}
   }
 
+  /// Guarda que la persona ya vio la bienvenida.
   Future<void> marcarBienvenidaVista() async {
     _bienvenidaPendiente = false;
     notifyListeners();
@@ -69,16 +85,22 @@ class SesionControlador extends ChangeNotifier {
   StreamSubscription<EventoSesion>? _sub;
 
   EstadoSesion _estado = EstadoSesion.iniciando;
+  /// Estado.
   EstadoSesion get estado => _estado;
 
   Perfil? _perfil;
+  /// Perfil.
   Perfil? get perfil => _perfil;
 
   String? _error;
+  /// Error.
   String? get error => _error;
 
+  /// Identificador de usuario.
   String? get usuarioId => _auth.usuarioId;
+  /// Nivel.
   NivelRol get nivel => _perfil?.nivel ?? NivelRol.cliente;
+  /// Indica si la persona con sesión tiene el permiso [p].
   bool puede(Permiso p) => _perfil?.puede(p) ?? false;
 
   bool _iniciado = false;
@@ -96,6 +118,7 @@ class SesionControlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Vuelve a intentar cargar el perfil después de un error.
   Future<void> reintentar() async {
     _estado = EstadoSesion.iniciando;
     _error = null;
@@ -162,6 +185,7 @@ class SesionControlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Vuelve a cargar el perfil desde la base de datos.
   Future<void> recargarPerfil() async {
     await _cargarPerfil();
     notifyListeners();
@@ -170,6 +194,7 @@ class SesionControlador extends ChangeNotifier {
   /// true si este teléfono permite cambiar de cuenta con un toque.
   bool get cambioDeCuentaDisponible => _cuentas != null;
 
+  /// Cuentas guardadas en el teléfono para cambiar de usuario.
   Future<List<CuentaGuardada>> cuentasGuardadas() async => await _cuentas?.listar() ?? const [];
 
   /// Cambia a otra cuenta guardada (cliente, repartidor o administrador) sin
@@ -204,8 +229,10 @@ class SesionControlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Quita una cuenta guardada del teléfono.
   Future<void> olvidarCuenta(String usuarioId) async => _cuentas?.olvidar(usuarioId);
 
+  /// Cierra la sesión, la quita del teléfono y desvincula las notificaciones push.
   Future<void> cerrarSesion() async {
     final id = _auth.usuarioId;
     if (id != null) await _cuentas?.olvidar(id);
@@ -257,6 +284,7 @@ class ModoTemaControlador extends Notifier<ThemeMode> {
     } catch (_) {}
   }
 
+  /// Cambia el modo de tema y lo guarda.
   Future<void> cambiar(ThemeMode modo) async {
     state = modo;
     try {

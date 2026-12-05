@@ -13,11 +13,17 @@ import '../../../core/tema/iconos.dart';
 
 /// Destino de la navegación inferior o lateral (ruta, ícono y etiqueta).
 class Destino {
+  /// Crea una instancia de [Destino].
   const Destino(this.ruta, this.etiqueta, this.icono, this.iconoActivo, {this.esNotificaciones = false});
+  /// Ruta.
   final String ruta;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
+  /// Ícono.
   final IconData icono;
+  /// Ícono de activo.
   final IconData iconoActivo;
+  /// Indica si es notificaciones.
   final bool esNotificaciones;
 }
 
@@ -88,8 +94,11 @@ int indiceSeleccionado(List<Destino> destinos, String ubicacion) {
 
 /// Estructura común con navegación inferior en teléfono y riel lateral en tableta.
 class AppShell extends ConsumerWidget {
+  /// Crea una instancia de [AppShell].
   const AppShell({super.key, required this.ubicacion, required this.child});
+  /// Ubicación.
   final String ubicacion;
+  /// Child.
   final Widget child;
 
   @override
@@ -177,6 +186,7 @@ class AppShell extends ConsumerWidget {
 /// Barra de navegación flotante: tarjeta redondeada separada del borde, con
 /// una píldora de color que se desliza al elemento elegido.
 class BarraFlotante extends StatelessWidget {
+  /// Crea una instancia de [BarraFlotante].
   const BarraFlotante({
     super.key,
     required this.destinos,
@@ -185,9 +195,13 @@ class BarraFlotante extends StatelessWidget {
     this.noLeidas = 0,
   });
 
+  /// Destinos.
   final List<Destino> destinos;
+  /// Seleccionado.
   final int seleccionado;
+  /// Se llama al elegir.
   final ValueChanged<int> alElegir;
+  /// No leidas.
   final int noLeidas;
 
   @override
@@ -285,6 +299,7 @@ class _ElementoBarra extends StatelessWidget {
 
 /// Menú "Más" del administrador en teléfonos.
 class MasPantalla extends ConsumerWidget {
+  /// Crea una instancia de [MasPantalla].
   const MasPantalla({super.key});
 
   @override

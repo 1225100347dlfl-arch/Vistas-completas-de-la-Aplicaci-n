@@ -22,6 +22,7 @@ import '../../../core/tema/iconos.dart';
 ///  - Cobrado: pagos confirmados (tabla pagos; hoy no hay integración de pagos).
 ///  - Cotizaciones pendientes: NO son ventas.
 class ReportesPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [ReportesPantalla].
   const ReportesPantalla({super.key});
 
   @override

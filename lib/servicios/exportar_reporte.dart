@@ -9,31 +9,47 @@ import '../dominio/reglas/estados_pedido.dart';
 
 /// Datos del reporte ya interpretados (vienen de public.reporte_pedidos).
 class ReporteDatos {
+  /// Crea una instancia de [ReporteDatos].
   ReporteDatos(this.crudo, {required this.desde, required this.hasta, this.filtros = '', this.porMetodo = const []});
 
+  /// Crudo.
   final Map<String, dynamic> crudo;
+  /// Fecha inicial del periodo.
   final DateTime desde;
+  /// Fecha final del periodo.
   final DateTime hasta;
+  /// Filtros.
   final String filtros;
 
   /// Cobrado y por verificar por método de pago (public.reporte_pagos).
   final List<Map<String, dynamic>> porMetodo;
 
+  /// Totales generales del reporte.
   Map<String, dynamic> get resumen => Json.mapa(crudo['resumen']) ?? const {};
+  /// Pedidos agrupados por estado.
   List<Map<String, dynamic>> get porEstado => Json.lista(crudo['por_estado']);
+  /// Ventas agrupadas por servicio.
   List<Map<String, dynamic>> get porServicio => Json.lista(crudo['por_servicio']);
+  /// Ventas agrupadas por cliente.
   List<Map<String, dynamic>> get porCliente => Json.lista(crudo['por_cliente']);
+  /// Pedidos agrupados por día.
   List<Map<String, dynamic>> get porDia => Json.lista(crudo['por_dia']);
+  /// Lista de pedidos del periodo.
   List<Map<String, dynamic>> get pedidos => Json.lista(crudo['pedidos']);
 
+  /// Número de pedidos del periodo.
   int get totalPedidos => Json.entero(resumen['pedidos']);
+  /// Suma de los totales aprobados.
   double get ventasAprobadas => Json.dbl(resumen['ventas_aprobadas']);
+  /// Suma de los pagos confirmados.
   double get cobrado => Json.dbl(resumen['cobrado']);
+  /// Monto cotizado que el cliente aún no acepta.
   double get cotizadoPendiente => Json.dbl(resumen['cotizado_pendiente']);
 }
 
 /// Genera el PDF de un reporte y el texto CSV para copiar a Excel.
 class ExportadorReporte {
+  /// Crea una instancia de [ExportadorReporte].
   const ExportadorReporte();
 
   /// CSV de los pedidos del reporte (se puede pegar en Excel o Sheets).
@@ -56,6 +72,7 @@ class ExportadorReporte {
     return b.toString();
   }
 
+  /// Genera el reporte en PDF.
   Future<Uint8List> pdf(ReporteDatos r) async {
     final doc = pw.Document(title: 'Reporte LavaYa', author: 'LavaYa');
     final azul = PdfColor.fromHex('#2362B0');
@@ -145,6 +162,7 @@ class ExportadorReporte {
     return doc.save();
   }
 
+  /// Genera el PDF y abre el menú para compartirlo.
   Future<void> compartirPdf(ReporteDatos r) async {
     final bytes = await pdf(r);
     await Printing.sharePdf(

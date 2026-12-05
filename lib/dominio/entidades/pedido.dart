@@ -4,6 +4,7 @@ import 'pago.dart';
 
 /// Pedido de lavandería: cliente, servicios, estado, fechas, precios estimado y final, repartidor y pagos.
 class Pedido {
+  /// Crea una instancia de [Pedido].
   const Pedido({
     required this.id,
     required this.numero,
@@ -39,31 +40,53 @@ class Pedido {
     this.longitudEntrega,
   });
 
+  /// Identificador.
   final String id;
+  /// Número.
   final int numero;
+  /// Identificador de cliente.
   final String clienteId;
+  /// Nombre de cliente.
   final String? clienteNombre;
+  /// Teléfono de cliente.
   final String? clienteTelefono;
+  /// Identificador de empleado.
   final String? empleadoId;
+  /// Empleado nombre.
   final String? empleadoNombre;
+  /// Identificador de dirección.
   final String? direccionId;
+  /// Dirección de entrega.
   final String? direccionEntrega;
+  /// Indica si requiere entrega.
   final bool requiereEntrega;
+  /// Identificador de pedido origen.
   final String? pedidoOrigenId;
+  /// Fecha de creación.
   final DateTime fechaCreacion;
+  /// Fecha de envío.
   final DateTime? fechaEnvio;
+  /// Fecha de entrega deseada.
   final DateTime? fechaEntregaDeseada;
+  /// Fecha de entrega confirmada.
   final DateTime? fechaEntregaConfirmada;
+  /// Estado.
   final EstadoPedido estado;
+  /// Prioridad.
   final Prioridad prioridad;
+  /// Comentarios.
   final String? comentarios;
+  /// Motivo de cancelación.
   final String? motivoCancelacion;
+  /// Subtotal.
   final double subtotal;
 
   /// Total aprobado: suma de los subtotales con precios de la cotización aceptada.
   /// Es 0 mientras no haya cotización aceptada.
   final double total;
+  /// Fecha de actualización.
   final DateTime? fechaActualizacion;
+  /// Detalles.
   final List<DetallePedido> detalles;
 
   /// Clave del método de pago elegido (tabla metodos_pago).
@@ -74,10 +97,12 @@ class Pedido {
 
   /// Repartidor asignado (opcional; solo pedidos a domicilio).
   final String? repartidorId;
+  /// Nombre de repartidor.
   final String? repartidorNombre;
 
   /// Fecha y hora de recolección en un solo dato.
   final DateTime? fechaRecoleccion;
+  /// Notas de repartidor.
   final String? notasRepartidor;
 
   /// Copia del precio de referencia al solicitar. El precio final es [total].
@@ -85,15 +110,22 @@ class Pedido {
 
   /// Coordenadas copiadas de la dirección al enviar.
   final double? latitudEntrega;
+  /// Longitud entrega.
   final double? longitudEntrega;
 
+  /// Indica si tiene ubicación entrega.
   bool get tieneUbicacionEntrega => latitudEntrega != null && longitudEntrega != null;
 
+  /// Suma de los pagos confirmados del pedido.
   double get totalPagado => EstadoCobro.totalConfirmado(pagos);
+  /// Lo que falta por pagar (nunca negativo).
   double get saldo => (total - totalPagado).clamp(0, double.infinity).toDouble();
+  /// Estado de cobro del pedido (sin pagar, parcial, pagado…).
   EstadoCobro get estadoCobro => EstadoCobro.calcular(total: tieneTotalAprobado ? total : 0, pagos: pagos);
+  /// Indica si tiene pago en curso.
   bool get tienePagoEnCurso => pagos.any((p) => p.estado == EstadoPago.pendiente || p.estado == EstadoPago.confirmado);
 
+  /// Indica si tiene total aprobado.
   bool get tieneTotalAprobado => total > 0 && _conTotalAprobado.contains(estado);
 
   static const _conTotalAprobado = {
@@ -114,6 +146,7 @@ class Pedido {
   /// Fecha que se le muestra a la persona: la confirmada, o la deseada.
   DateTime? get fechaEntrega => fechaEntregaConfirmada ?? fechaEntregaDeseada;
 
+  /// Resumen de servicios.
   String get resumenServicios {
     if (detalles.isEmpty) return 'Sin servicios';
     final nombres = detalles.map((d) => d.servicioNombre).toSet().toList();
@@ -121,6 +154,7 @@ class Pedido {
     return '${nombres.take(2).join(' · ')} y ${nombres.length - 2} más';
   }
 
+  /// Crea una instancia de [Pedido] a partir de un mapa (fila de Supabase).
   factory Pedido.desdeMapa(Map<String, dynamic> m) {
     final cliente = Json.mapa(m['cliente']);
     final empleado = Json.mapa(m['empleado']);
@@ -165,6 +199,7 @@ class Pedido {
 
 /// Renglón de un pedido: servicio, cantidad, tamaño, material, acabado y especificaciones.
 class DetallePedido {
+  /// Crea una instancia de [DetallePedido].
   const DetallePedido({
     required this.id,
     required this.servicioId,
@@ -180,24 +215,38 @@ class DetallePedido {
     this.servicioActivo = true,
   });
 
+  /// Identificador.
   final String id;
+  /// Identificador de servicio.
   final String servicioId;
+  /// Nombre de servicio.
   final String servicioNombre;
+  /// Unidad.
   final String unidad;
+  /// Cantidad.
   final double cantidad;
+  /// Tamaño.
   final String? tamano;
+  /// Material.
   final String? material;
+  /// Acabado.
   final String? acabado;
+  /// Especificaciones.
   final String? especificaciones;
+  /// Precio unitario aprobado.
   final double? precioUnitarioAprobado;
+  /// Subtotal.
   final double subtotal;
+  /// Indica si está servicio activo.
   final bool servicioActivo;
 
+  /// Descripción corta.
   String get descripcionCorta {
     final partes = [tamano, material, acabado].whereType<String>().where((s) => s.isNotEmpty).toList();
     return partes.join(' · ');
   }
 
+  /// Crea una instancia de [DetallePedido] a partir de un mapa (fila de Supabase).
   factory DetallePedido.desdeMapa(Map<String, dynamic> m) {
     final s = Json.mapa(m['servicio']);
     return DetallePedido(
@@ -219,6 +268,7 @@ class DetallePedido {
 
 /// Archivo adjunto a un pedido (foto o documento) guardado en Storage privado.
 class ArchivoPedido {
+  /// Crea una instancia de [ArchivoPedido].
   const ArchivoPedido({
     required this.id,
     required this.pedidoId,
@@ -230,17 +280,27 @@ class ArchivoPedido {
     required this.usuarioCargador,
   });
 
+  /// Identificador.
   final String id;
+  /// Identificador de pedido.
   final String pedidoId;
+  /// Nombre de original.
   final String nombreOriginal;
+  /// Ruta de storage.
   final String rutaStorage;
+  /// Tipo de archivo.
   final String tipoArchivo;
+  /// Tamaño bytes.
   final int tamanoBytes;
+  /// Fecha de carga.
   final DateTime fechaCarga;
+  /// Usuario cargador.
   final String usuarioCargador;
 
+  /// Indica si es imagen.
   bool get esImagen => tipoArchivo.startsWith('image/');
 
+  /// Crea una instancia de [ArchivoPedido] a partir de un mapa (fila de Supabase).
   factory ArchivoPedido.desdeMapa(Map<String, dynamic> m) => ArchivoPedido(
         id: Json.texto(m['id']),
         pedidoId: Json.texto(m['pedido_id']),
@@ -255,6 +315,7 @@ class ArchivoPedido {
 
 /// Cambio registrado en el historial de un pedido: quién lo hizo, cuándo y de qué estado a cuál.
 class CambioHistorial {
+  /// Crea una instancia de [CambioHistorial].
   const CambioHistorial({
     required this.id,
     required this.estadoNuevo,
@@ -264,13 +325,20 @@ class CambioHistorial {
     this.usuarioNombre,
   });
 
+  /// Identificador.
   final int id;
+  /// Estado de anterior.
   final EstadoPedido? estadoAnterior;
+  /// Estado nuevo.
   final EstadoPedido estadoNuevo;
+  /// Comentario.
   final String? comentario;
+  /// Fecha.
   final DateTime fecha;
+  /// Nombre de usuario.
   final String? usuarioNombre;
 
+  /// Crea una instancia de [CambioHistorial] a partir de un mapa (fila de Supabase).
   factory CambioHistorial.desdeMapa(Map<String, dynamic> m) {
     final u = Json.mapa(m['usuario']);
     return CambioHistorial(
@@ -286,6 +354,7 @@ class CambioHistorial {
 
 /// Comentario interno o del cliente dentro de un pedido.
 class ComentarioPedido {
+  /// Crea una instancia de [ComentarioPedido].
   const ComentarioPedido({
     required this.id,
     required this.usuarioId,
@@ -295,13 +364,20 @@ class ComentarioPedido {
     this.usuarioNombre,
   });
 
+  /// Identificador.
   final String id;
+  /// Identificador de usuario.
   final String usuarioId;
+  /// Nombre de usuario.
   final String? usuarioNombre;
+  /// Mensaje.
   final String mensaje;
+  /// Indica si está importante.
   final bool importante;
+  /// Fecha.
   final DateTime fecha;
 
+  /// Crea una instancia de [ComentarioPedido] a partir de un mapa (fila de Supabase).
   factory ComentarioPedido.desdeMapa(Map<String, dynamic> m) {
     final u = Json.mapa(m['usuario']);
     return ComentarioPedido(
@@ -317,12 +393,17 @@ class ComentarioPedido {
 
 /// Calificación de un pedido entregado: estrellas de 1 a 5 y comentario opcional.
 class Calificacion {
+  /// Crea una instancia de [Calificacion].
   const Calificacion({required this.estrellas, required this.fecha, this.comentario});
 
+  /// Estrellas.
   final int estrellas;
+  /// Comentario.
   final String? comentario;
+  /// Fecha.
   final DateTime fecha;
 
+  /// Crea una instancia de [Calificacion] a partir de un mapa (fila de Supabase).
   factory Calificacion.desdeMapa(Map<String, dynamic> m) => Calificacion(
         estrellas: Json.entero(m['estrellas']),
         comentario: Json.textoN(m['comentario']),
@@ -332,6 +413,7 @@ class Calificacion {
 
 /// Calificación con su pedido, para la lista de administración.
 class CalificacionListada {
+  /// Crea una instancia de [CalificacionListada].
   const CalificacionListada({
     required this.pedidoId,
     required this.numero,
@@ -339,11 +421,16 @@ class CalificacionListada {
     this.clienteNombre,
   });
 
+  /// Identificador de pedido.
   final String pedidoId;
+  /// Número.
   final int numero;
+  /// Nombre de cliente.
   final String? clienteNombre;
+  /// Calificación.
   final Calificacion calificacion;
 
+  /// Crea una instancia de [CalificacionListada] a partir de un mapa (fila de Supabase).
   factory CalificacionListada.desdeMapa(Map<String, dynamic> m) {
     final pedido = Json.mapa(m['pedido']);
     final cliente = Json.mapa(pedido?['cliente']);

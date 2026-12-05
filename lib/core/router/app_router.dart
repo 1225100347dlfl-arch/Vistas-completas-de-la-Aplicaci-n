@@ -93,6 +93,7 @@ String? redirigir(EstadoSesion estado, NivelRol? nivel, String ubicacion, {bool 
   }
 }
 
+/// Navegador raiz key.
 final navegadorRaizKey = GlobalKey<NavigatorState>();
 
 /// Router de la app (GoRouter). Redirige según el estado de la sesión y el rol del usuario.

@@ -9,6 +9,7 @@ import 'presentacion/proveedores/sesion.dart';
 
 /// Widget raíz de LavaYa: aplica el tema claro/oscuro, el idioma español y el router según la sesión.
 class LavaYaApp extends ConsumerStatefulWidget {
+  /// Crea una instancia de [LavaYaApp].
   const LavaYaApp({super.key});
 
   @override

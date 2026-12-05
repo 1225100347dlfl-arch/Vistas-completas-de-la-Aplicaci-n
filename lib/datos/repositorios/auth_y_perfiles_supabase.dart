@@ -23,6 +23,7 @@ String limpiarBusqueda(String texto) => texto.replaceAll(RegExp(r'[,()*%\\]'), '
 
 /// Implementación de [AuthRepositorio] con Supabase Auth: inicio de sesión, registro, recuperación y cierre.
 class AuthRepositorioSupabase implements AuthRepositorio {
+  /// Crea una instancia de [AuthRepositorioSupabase].
   AuthRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -89,6 +90,7 @@ class AuthRepositorioSupabase implements AuthRepositorio {
 
 /// Implementación de [PerfilesRepositorio] sobre la tabla `perfiles` (protegida con RLS).
 class PerfilesRepositorioSupabase implements PerfilesRepositorio {
+  /// Crea una instancia de [PerfilesRepositorioSupabase].
   PerfilesRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -203,6 +205,7 @@ class PerfilesRepositorioSupabase implements PerfilesRepositorio {
 
 /// Implementación de [RolesRepositorio] sobre la tabla `roles` y sus permisos.
 class RolesRepositorioSupabase implements RolesRepositorio {
+  /// Crea una instancia de [RolesRepositorioSupabase].
   RolesRepositorioSupabase(this._db);
   final SupabaseClient _db;
 

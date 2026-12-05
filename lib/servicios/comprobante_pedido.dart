@@ -11,8 +11,10 @@ import '../dominio/entidades/pedido.dart';
 /// Comprobante del pedido en PDF: servicios con precios aprobados, total,
 /// pagos confirmados y saldo. No es una factura fiscal (CFDI) y lo indica.
 class ComprobantePedido {
+  /// Crea una instancia de [ComprobantePedido].
   const ComprobantePedido();
 
+  /// Genera el comprobante del pedido en PDF.
   Future<Uint8List> generar(Pedido p, {DateTime? ahora}) async {
     final doc = pw.Document(title: 'Comprobante pedido ${p.numero}', author: 'LavaYa');
     final azul = PdfColor.fromHex('#2362B0');
@@ -106,6 +108,7 @@ class ComprobantePedido {
     return doc.save();
   }
 
+  /// Abre el menú del sistema para compartir el comprobante.
   Future<void> compartir(Pedido p) async {
     await Printing.sharePdf(bytes: await generar(p), filename: 'lavaya-pedido-${p.numero}.pdf');
   }

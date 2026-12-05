@@ -13,26 +13,41 @@ import 'nivel_rol.dart';
 ///   confirmado → en_recoleccion → en_produccion (ya se había cotizado)
 ///   listo      → en_camino      → entregado
 enum EstadoPedido {
+  /// Borrador.
   borrador('borrador', 'Borrador'),
+  /// Pedido recibido.
   recibido('recibido', 'Pedido recibido'),
+  /// En revisión.
   enRevision('en_revision', 'En revisión'),
+  /// Cotización enviada.
   cotizado('cotizado', 'Cotización enviada'),
+  /// Cotización aceptada.
   confirmado('confirmado', 'Cotización aceptada'),
+  /// Recolección en curso.
   enRecoleccion('en_recoleccion', 'Recolección en curso'),
+  /// En producción.
   enProduccion('en_produccion', 'En producción'),
+  /// Listo para entregar.
   listo('listo', 'Listo para entregar'),
+  /// En camino.
   enCamino('en_camino', 'En camino'),
+  /// Entregado.
   entregado('entregado', 'Entregado'),
+  /// Cancelado.
   cancelado('cancelado', 'Cancelado');
 
   const EstadoPedido(this.valor, this.etiqueta);
 
+  /// Valor que se guarda en la base de datos.
   final String valor;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
 
+  /// Convierte el texto guardado en la base de datos en un [EstadoPedido].
   static EstadoPedido desde(String? valor) =>
       EstadoPedido.values.firstWhere((e) => e.valor == valor, orElse: () => EstadoPedido.borrador);
 
+  /// Indica si es final.
   bool get esFinal => this == entregado || this == cancelado;
 
   /// Activo = enviado y todavía no terminado.
@@ -78,6 +93,7 @@ enum EstadoPedido {
     entregado,
   ];
 
+  /// Etapas que se muestran en la línea de tiempo según si el pedido es [aDomicilio] y si se cotiza antes de recoger.
   static List<EstadoPedido> etapasPara({required bool aDomicilio, bool cotizadoAntesDeRecoger = false}) {
     if (!aDomicilio) return etapas;
     return cotizadoAntesDeRecoger ? etapasDomicilioCotizado : etapasDomicilio;
@@ -110,6 +126,7 @@ enum EstadoPedido {
     (enCamino, entregado),
   };
 
+  /// Indica si puede pasar a.
   bool puedePasarA(EstadoPedido nuevo) =>
       _transiciones.contains((this, nuevo)) || (nuevo == cancelado && !esFinal);
 
@@ -127,6 +144,7 @@ enum EstadoPedido {
         _ => null,
       };
 
+  /// Frase corta que explica al cliente en qué va su pedido.
   String get textoAvance => switch (this) {
         recibido => 'Iniciar revisión',
         confirmado => 'Iniciar producción',
@@ -184,33 +202,49 @@ enum EstadoPedido {
 
 /// Estado de una cotización: pendiente, aceptada o rechazada.
 enum EstadoCotizacion {
+  /// Pendiente de respuesta.
   enviada('enviada', 'Pendiente de respuesta'),
+  /// Aceptada.
   aceptada('aceptada', 'Aceptada'),
+  /// Rechazada.
   rechazada('rechazada', 'Rechazada'),
+  /// Reemplazada por otra versión.
   reemplazada('reemplazada', 'Reemplazada por otra versión'),
+  /// Anulada.
   anulada('anulada', 'Anulada');
 
   const EstadoCotizacion(this.valor, this.etiqueta);
+  /// Valor que se guarda en la base de datos.
   final String valor;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
 
+  /// Convierte el texto guardado en la base de datos en un [EstadoCotizacion].
   static EstadoCotizacion desde(String? v) =>
       EstadoCotizacion.values.firstWhere((e) => e.valor == v, orElse: () => EstadoCotizacion.enviada);
 
+  /// Indica si está vigente.
   bool get vigente => this == enviada;
 }
 
 /// Prioridad de un pedido para producción: normal, alta o urgente.
 enum Prioridad {
+  /// Normal.
   normal('normal', 'Normal'),
+  /// Media.
   media('media', 'Media'),
+  /// Alta.
   alta('alta', 'Alta'),
+  /// Urgente.
   urgente('urgente', 'Urgente');
 
   const Prioridad(this.valor, this.etiqueta);
+  /// Valor que se guarda en la base de datos.
   final String valor;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
 
+  /// Convierte el texto guardado en la base de datos en un [Prioridad].
   static Prioridad desde(String? v) =>
       Prioridad.values.firstWhere((e) => e.valor == v, orElse: () => Prioridad.normal);
 }

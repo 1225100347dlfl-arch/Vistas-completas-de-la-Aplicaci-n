@@ -6,9 +6,13 @@ import '../core/errores.dart';
 
 /// Posición leída del GPS del teléfono.
 class PosicionGps {
+  /// Crea una instancia de [PosicionGps].
   const PosicionGps(this.latitud, this.longitud, {this.precision});
+  /// Latitud.
   final double latitud;
+  /// Longitud.
   final double longitud;
+  /// Precisión.
   final double? precision;
 }
 
@@ -24,6 +28,7 @@ abstract class FuenteUbicacion {
 
 /// Fuente de ubicación real con el GPS del teléfono (paquete geolocator).
 class FuenteUbicacionGps implements FuenteUbicacion {
+  /// Crea una instancia de [FuenteUbicacionGps].
   const FuenteUbicacionGps();
 
   Future<void> _asegurarPermiso() async {

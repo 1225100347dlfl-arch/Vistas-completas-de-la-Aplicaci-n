@@ -10,6 +10,7 @@ import '../proveedores/sesion.dart';
 /// Pantalla de carga del router: muestra la lavadora mientras se comprueba la
 /// sesión; el router redirige al terminar.
 class SplashPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [SplashPantalla].
   const SplashPantalla({super.key});
 
   @override
@@ -46,11 +47,14 @@ class _SplashPantallaState extends ConsumerState<SplashPantalla> {
 ///
 /// Si el teléfono tiene activado "reducir movimiento", todo queda quieto.
 class VistaCargaLavadora extends StatefulWidget {
+  /// Crea una instancia de [VistaCargaLavadora].
   const VistaCargaLavadora({super.key, this.continuar = false, this.error, this.alReintentar});
 
   /// true cuando la lavadora ya estaba en pantalla (no repetir la entrada).
   final bool continuar;
+  /// Error.
   final String? error;
+  /// Se llama al reintentar.
   final VoidCallback? alReintentar;
 
   /// Se marca la primera vez que se dibuja, para que la pantalla de carga del

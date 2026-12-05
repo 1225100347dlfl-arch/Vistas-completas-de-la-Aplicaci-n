@@ -2,6 +2,7 @@ import '../../core/formato.dart';
 
 /// Dirección del cliente para recolección o entrega (alias, calle, colonia, referencias y coordenadas).
 class Direccion {
+  /// Crea una instancia de [Direccion].
   const Direccion({
     required this.id,
     required this.alias,
@@ -17,26 +18,39 @@ class Direccion {
     this.longitud,
   });
 
+  /// Identificador.
   final String id;
+  /// Alias.
   final String alias;
+  /// Dirección.
   final String direccion;
+  /// Ciudad.
   final String ciudad;
+  /// Estado.
   final String estado;
+  /// Código postal.
   final String codigoPostal;
+  /// Referencias.
   final String? referencias;
+  /// Indica si está predeterminada.
   final bool predeterminada;
+  /// Indica si está activa.
   final bool activa;
+  /// Colonia.
   final String? colonia;
 
   /// Ubicación elegida en el mapa (opcional, ambas o ninguna).
   final double? latitud;
+  /// Longitud.
   final double? longitud;
 
+  /// Indica si tiene ubicación.
   bool get tieneUbicacion => latitud != null && longitud != null;
 
   /// Calle y número, colonia.
   String get lineaCorta => [direccion, if ((colonia ?? '').trim().isNotEmpty) 'Col. ${colonia!.trim()}'].join(', ');
 
+  /// Completa.
   String get completa => [
         direccion,
         if ((colonia ?? '').trim().isNotEmpty) colonia!.trim(),
@@ -44,6 +58,7 @@ class Direccion {
         '$estado $codigoPostal',
       ].join(', ');
 
+  /// Crea una instancia de [Direccion] a partir de un mapa (fila de Supabase).
   factory Direccion.desdeMapa(Map<String, dynamic> m) => Direccion(
         id: Json.texto(m['id']),
         alias: Json.texto(m['alias'], 'Casa'),
@@ -59,6 +74,7 @@ class Direccion {
         longitud: Json.dblN(m['longitud']),
       );
 
+  /// Convierte el objeto en un mapa para guardarlo en Supabase.
   Map<String, dynamic> aMapa() => {
         'alias': alias.trim(),
         'direccion': direccion.trim(),

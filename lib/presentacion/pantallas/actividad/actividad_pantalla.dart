@@ -55,7 +55,9 @@ class _FilaActividad extends StatelessWidget {
 
 /// Vista compacta para el dashboard.
 class ResumenActividad extends ConsumerWidget {
+  /// Crea una instancia de [ResumenActividad].
   const ResumenActividad({super.key, this.maximo = 5});
+  /// Máximo.
   final int maximo;
 
   @override
@@ -78,6 +80,7 @@ class ResumenActividad extends ConsumerWidget {
 
 /// Centro de actividad: movimientos recientes en tiempo real.
 class ActividadPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [ActividadPantalla].
   const ActividadPantalla({super.key});
 
   @override

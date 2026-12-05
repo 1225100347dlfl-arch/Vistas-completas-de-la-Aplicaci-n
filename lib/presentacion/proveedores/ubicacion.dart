@@ -12,13 +12,17 @@ final fuenteUbicacionProvider = Provider<FuenteUbicacion>((ref) => const FuenteU
 
 /// Estado de la ubicación compartida del repartidor mientras está en ruta.
 class EstadoCompartir {
+  /// Crea una instancia de [EstadoCompartir].
   const EstadoCompartir({this.pedidos = const {}, this.ultimoEnvio, this.error});
 
   /// Pedidos en ruta para los que se está compartiendo la ubicación.
   final Set<String> pedidos;
+  /// Último envío.
   final DateTime? ultimoEnvio;
+  /// Error.
   final String? error;
 
+  /// Indica si está activo.
   bool get activo => pedidos.isNotEmpty;
 }
 
@@ -27,7 +31,9 @@ class EstadoCompartir {
 /// ruta o cerrar sesión se detiene. La base de datos rechaza posiciones de
 /// pedidos que no estén en ruta, así que la regla no depende de la app.
 class CompartirUbicacion extends Notifier<EstadoCompartir> {
+  /// Tiempo mínimo entre dos envíos de ubicación.
   static const intervaloMinimo = Duration(seconds: 15);
+  /// Cada cuánto se reenvía la ubicación aunque el repartidor no se mueva.
   static const latido = Duration(seconds: 30);
 
   StreamSubscription<PosicionGps>? _sub;
@@ -53,6 +59,7 @@ class CompartirUbicacion extends Notifier<EstadoCompartir> {
     if (antes.isEmpty || _sub == null) _iniciar();
   }
 
+  /// Deja de compartir la ubicación.
   void detener() {
     _cancelar();
     if (state.activo || state.error != null) state = const EstadoCompartir();
@@ -88,6 +95,7 @@ class CompartirUbicacion extends Notifier<EstadoCompartir> {
     _timer = Timer.periodic(latido, (_) => _enviar(forzar: true));
   }
 
+  /// Envía la ubicación actual sin esperar al siguiente intervalo.
   Future<void> enviarAhora() async {
     try {
       _ultima = await ref.read(fuenteUbicacionProvider).actual();

@@ -3,6 +3,7 @@ import '../reglas/estados_pedido.dart';
 
 /// Cotización de un pedido: versión, líneas por servicio, total y estado (pendiente, aceptada o rechazada).
 class Cotizacion {
+  /// Crea una instancia de [Cotizacion].
   const Cotizacion({
     required this.id,
     required this.pedidoId,
@@ -18,22 +19,35 @@ class Cotizacion {
     this.lineas = const [],
   });
 
+  /// Identificador.
   final String id;
+  /// Identificador de pedido.
   final String pedidoId;
+  /// Número de pedido.
   final int? numeroPedido;
+  /// Versión.
   final int version;
+  /// Precio estimado.
   final double precioEstimado;
+  /// Observaciones.
   final String? observaciones;
+  /// Estado.
   final EstadoCotizacion estado;
+  /// Fecha de creación.
   final DateTime fechaCreacion;
+  /// Fecha de respuesta.
   final DateTime? fechaRespuesta;
+  /// Responsable nombre.
   final String? responsableNombre;
+  /// Comentario respuesta.
   final String? comentarioRespuesta;
+  /// Líneas.
   final List<LineaCotizacion> lineas;
 
   /// "C-1024-v2"
   String get folio => 'C-${numeroPedido ?? '?'}-v$version';
 
+  /// Crea una instancia de [Cotizacion] a partir de un mapa (fila de Supabase).
   factory Cotizacion.desdeMapa(Map<String, dynamic> m) {
     final pedido = Json.mapa(m['pedido']);
     final resp = Json.mapa(m['responsable']);
@@ -56,12 +70,17 @@ class Cotizacion {
 
 /// Renglón de una cotización: servicio, cantidad, precio unitario e importe.
 class LineaCotizacion {
+  /// Crea una instancia de [LineaCotizacion].
   const LineaCotizacion({required this.detalleId, required this.precioUnitario, required this.subtotal});
 
+  /// Identificador de detalle.
   final String detalleId;
+  /// Precio unitario.
   final double precioUnitario;
+  /// Subtotal.
   final double subtotal;
 
+  /// Crea una instancia de [LineaCotizacion] a partir de un mapa (fila de Supabase).
   factory LineaCotizacion.desdeMapa(Map<String, dynamic> m) => LineaCotizacion(
         detalleId: Json.texto(m['detalle_pedido_id']),
         precioUnitario: Json.dbl(m['precio_unitario']),

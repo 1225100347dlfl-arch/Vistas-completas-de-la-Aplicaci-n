@@ -1,8 +1,11 @@
 // Generado a partir del mismo texto que docs/POLITICA_PRIVACIDAD.md.
 
+/// Fecha de aviso privacidad.
 const fechaAvisoPrivacidad = '1 de diciembre de 2026';
+/// URL de contacto lava ya.
 const urlContactoLavaYa = 'https://github.com/1225100347dlfl-arch/Vistas-completas-de-la-Aplicaci-n/issues';
 
+/// Secciones aviso privacidad.
 const seccionesAvisoPrivacidad = <(String, List<String>)>[
   ('Quiénes somos', [
     'LavaYa es una aplicación de lavandería a domicilio para Dolores Hidalgo y el norte de Guanajuato, desarrollada como proyecto escolar de la Universidad Tecnológica del Norte de Guanajuato (Desarrollo de Aplicaciones Móviles). Este aviso explica qué datos usa la app, para qué y cómo los cuidamos.',

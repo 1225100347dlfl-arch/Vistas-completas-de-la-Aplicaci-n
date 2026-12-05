@@ -18,6 +18,7 @@ import '../../proveedores/datos.dart';
 /// interruptores, deslizador) y una barra inferior aparece solo cuando hay
 /// cambios sin guardar.
 class ConfiguracionPantalla extends ConsumerWidget {
+  /// Crea una instancia de [ConfiguracionPantalla].
   const ConfiguracionPantalla({super.key});
 
   @override

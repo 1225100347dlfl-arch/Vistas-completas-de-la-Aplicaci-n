@@ -21,7 +21,9 @@ double distanciaKm(double lat1, double lng1, double lat2, double lng2) {
 
 /// Parada de la ruta del día del repartidor.
 class ParadaRuta {
+  /// Crea una instancia de [ParadaRuta].
   const ParadaRuta({required this.servicio, required this.kmDesdeAnterior});
+  /// Servicio.
   final ServicioRuta servicio;
 
   /// Distancia en línea recta desde la parada anterior (o desde el origen).
@@ -31,14 +33,19 @@ class ParadaRuta {
 
 /// Ruta ordenada del repartidor para el día, con sus paradas.
 class RutaDelDia {
+  /// Crea una instancia de [RutaDelDia].
   const RutaDelDia({required this.paradas, required this.sinUbicacion, required this.desdeMiUbicacion});
+  /// Paradas.
   final List<ParadaRuta> paradas;
 
   /// Servicios pendientes cuyo cliente no marcó el punto en el mapa.
   final List<ServicioRuta> sinUbicacion;
+  /// Indica si está desde mi ubicación.
   final bool desdeMiUbicacion;
 
+  /// Kilómetros aproximados de toda la ruta.
   double get kmTotales => paradas.fold(0, (a, p) => a + (p.kmDesdeAnterior ?? 0));
+  /// Indica si está vacía.
   bool get vacia => paradas.isEmpty && sinUbicacion.isEmpty;
 }
 
@@ -105,14 +112,20 @@ String? urlRutaCompleta(RutaDelDia ruta) {
 
 /// Mensajes rápidos para el cliente.
 enum MensajeRapido {
+  /// Voy en camino.
   enCamino('Voy en camino'),
+  /// Llego en 10 minutos.
   llegoPronto('Llego en 10 minutos'),
+  /// Ya estoy afuera.
   afuera('Ya estoy afuera'),
+  /// No encuentro el domicilio.
   noEncuentro('No encuentro el domicilio');
 
   const MensajeRapido(this.titulo);
+  /// Título.
   final String titulo;
 
+  /// Mensaje listo para enviar al [cliente] sobre el pedido [numeroPedido].
   String texto(String cliente, int numeroPedido) {
     final nombre = cliente.trim().split(' ').first;
     final saludo = nombre.isEmpty ? 'Hola' : 'Hola $nombre';

@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// flutter_secure_storage (Android Keystore / iOS Keychain) en lugar de
 /// SharedPreferences en texto plano.
 class AlmacenamientoSesionSeguro extends LocalStorage {
+  /// Crea una instancia de [AlmacenamientoSesionSeguro].
   AlmacenamientoSesionSeguro([FlutterSecureStorage? almacen])
       : _almacen = almacen ??
             const FlutterSecureStorage(

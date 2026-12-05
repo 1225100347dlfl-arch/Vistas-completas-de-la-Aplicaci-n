@@ -21,6 +21,7 @@ import '../../dominio/repositorios/repositorios.dart';
 ///   rol y PostgreSQL lo sigue validando con RLS.
 /// - "Cerrar sesión" quita la cuenta del teléfono y revoca su sesión.
 class CuentasRepositorioSupabase implements CuentasRepositorio {
+  /// Crea una instancia de [CuentasRepositorioSupabase].
   CuentasRepositorioSupabase(this._db, [FlutterSecureStorage? almacen])
       : _almacen = almacen ??
             const FlutterSecureStorage(
@@ -39,6 +40,7 @@ class CuentasRepositorioSupabase implements CuentasRepositorio {
   }
 
   static const _clave = 'lavaya.cuentas_guardadas';
+  /// Máximo.
   static const maximo = 5;
 
   final SupabaseClient _db;

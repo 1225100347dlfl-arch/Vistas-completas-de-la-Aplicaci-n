@@ -8,19 +8,27 @@ import '../dominio/entidades/varios.dart';
 
 /// Archivo elegido en el dispositivo, ya validado (nombre, tipo y tamaño).
 class ArchivoSeleccionado {
+  /// Crea una instancia de [ArchivoSeleccionado].
   const ArchivoSeleccionado({required this.nombre, required this.bytes, required this.mime});
+  /// Nombre.
   final String nombre;
+  /// Bytes.
   final Uint8List bytes;
+  /// Mime.
   final String mime;
+  /// Tamaño.
   int get tamano => bytes.length;
 }
 
 /// Validación de archivos antes de subirlos. La base de datos y el bucket
 /// vuelven a validar extensión, tipo MIME y tamaño.
 class ValidadorArchivos {
+  /// Crea una instancia de [ValidadorArchivos].
   const ValidadorArchivos(this.config);
+  /// Config.
   final ConfiguracionSistema config;
 
+  /// Extensión del archivo en minúsculas, o `null` si no tiene.
   String? extension(String nombre) {
     final i = nombre.lastIndexOf('.');
     if (i < 0 || i == nombre.length - 1) return null;
@@ -57,8 +65,10 @@ class ValidadorArchivos {
 
 /// Abre el selector de archivos y valida extensión, tipo y tamaño antes de subir.
 class ServicioArchivos {
+  /// Crea una instancia de [ServicioArchivos].
   const ServicioArchivos();
 
+  /// Abre el selector y devuelve los archivos válidos según la [config].
   Future<List<ArchivoSeleccionado>> elegir(ConfiguracionSistema config) async {
     final validador = ValidadorArchivos(config);
     final tipos = config.tiposPermitidos.isEmpty ? ConfiguracionSistema.tiposPorDefecto : config.tiposPermitidos;

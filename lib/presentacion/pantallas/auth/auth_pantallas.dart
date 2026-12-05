@@ -112,6 +112,7 @@ class _MarcoAuth extends StatelessWidget {
 
 /// Campo de contraseña con botón para mostrar u ocultar el texto.
 class CampoContrasena extends StatefulWidget {
+  /// Crea una instancia de [CampoContrasena].
   const CampoContrasena({
     super.key,
     required this.control,
@@ -122,11 +123,17 @@ class CampoContrasena extends StatefulWidget {
     this.autofill = AutofillHints.password,
   });
 
+  /// Control.
   final TextEditingController control;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
+  /// Acción que se ejecuta para validador.
   final String? Function(String?)? validador;
+  /// Acción.
   final TextInputAction accion;
+  /// Se llama al enviar.
   final VoidCallback? alEnviar;
+  /// Autofill.
   final String autofill;
 
   @override
@@ -191,6 +198,7 @@ class _MensajeError extends StatelessWidget {
 // =====================================================================
 /// Pantalla de inicio de sesión, con accesos rápidos a las cuentas guardadas en el teléfono.
 class LoginPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [LoginPantalla].
   const LoginPantalla({super.key});
 
   @override
@@ -271,6 +279,7 @@ class _LoginPantallaState extends ConsumerState<LoginPantalla> {
 // =====================================================================
 /// Pantalla de registro. Siempre crea una cuenta de cliente.
 class RegistroPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [RegistroPantalla].
   const RegistroPantalla({super.key});
 
   @override
@@ -454,6 +463,7 @@ void mostrarTerminos(BuildContext context) {
 /// Aviso de privacidad: qué datos usa la app, para qué, quién los ve y cómo
 /// ejercer tus derechos. El mismo texto está en docs/POLITICA_PRIVACIDAD.md.
 class AvisoPrivacidadPantalla extends StatelessWidget {
+  /// Crea una instancia de [AvisoPrivacidadPantalla].
   const AvisoPrivacidadPantalla({super.key});
 
   static const _terminos = [
@@ -518,6 +528,7 @@ class AvisoPrivacidadPantalla extends StatelessWidget {
 // =====================================================================
 /// Pantalla para pedir el enlace de recuperación de contraseña.
 class RecuperarPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [RecuperarPantalla].
   const RecuperarPantalla({super.key});
 
   @override
@@ -585,6 +596,7 @@ class _RecuperarPantallaState extends ConsumerState<RecuperarPantalla> {
 
 /// Se abre desde el enlace del correo (deep link io.lavaya.app://reset-password).
 class NuevaContrasenaPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [NuevaContrasenaPantalla].
   const NuevaContrasenaPantalla({super.key});
 
   @override
@@ -651,6 +663,7 @@ class _NuevaContrasenaPantallaState extends ConsumerState<NuevaContrasenaPantall
 
 /// Pantalla que se muestra cuando la cuenta o su rol están desactivados.
 class CuentaInactivaPantalla extends ConsumerWidget {
+  /// Crea una instancia de [CuentaInactivaPantalla].
   const CuentaInactivaPantalla({super.key});
 
   @override

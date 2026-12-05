@@ -29,8 +29,11 @@ IconData iconoDeNivel(NivelRol nivel) => switch (nivel) {
 
 /// Etiqueta de color con el nombre del rol (cliente, repartidor, administrador).
 class EtiquetaRol extends StatelessWidget {
+  /// Crea una instancia de [EtiquetaRol].
   const EtiquetaRol({super.key, required this.nivel, required this.texto});
+  /// Nivel.
   final NivelRol nivel;
+  /// Texto.
   final String texto;
 
   @override
@@ -295,6 +298,7 @@ class _DialogoAgregarCuentaState extends ConsumerState<_DialogoAgregarCuenta> {
 /// En la pantalla de inicio de sesión: cuentas que siguen guardadas en el
 /// teléfono para entrar con un toque.
 class CuentasRapidas extends ConsumerStatefulWidget {
+  /// Crea una instancia de [CuentasRapidas].
   const CuentasRapidas({super.key});
 
   @override

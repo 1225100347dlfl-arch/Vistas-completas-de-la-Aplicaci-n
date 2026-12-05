@@ -11,9 +11,12 @@ import 'package:flutter/material.dart';
 class PaletaLava {
   const PaletaLava._();
 
+  /// Azul principal de la marca LavaYa.
   static const Color primario = Color(0xFF2362B0);
+  /// Verde azulado secundario.
   static const Color secundario = Color(0xFF0F9D8F);
 
+  /// Degradado de la marca para encabezados y la pantalla de carga.
   static const LinearGradient degradado = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
@@ -24,6 +27,7 @@ class PaletaLava {
 @immutable
 /// Colores con significado (éxito, atención, peligro, información, neutro) para el modo claro y el oscuro.
 class ColoresSemanticos extends ThemeExtension<ColoresSemanticos> {
+  /// Crea una instancia de [ColoresSemanticos].
   const ColoresSemanticos({
     required this.exito,
     required this.exitoSuave,
@@ -39,19 +43,32 @@ class ColoresSemanticos extends ThemeExtension<ColoresSemanticos> {
     required this.sombra,
   });
 
+  /// Exito.
   final Color exito;
+  /// Exito suave.
   final Color exitoSuave;
+  /// Atencion.
   final Color atencion;
+  /// Atencion suave.
   final Color atencionSuave;
+  /// Peligro.
   final Color peligro;
+  /// Peligro suave.
   final Color peligroSuave;
+  /// Info.
   final Color info;
+  /// Info suave.
   final Color infoSuave;
+  /// Neutro.
   final Color neutro;
+  /// Neutro suave.
   final Color neutroSuave;
+  /// Estrella.
   final Color estrella;
+  /// Sombra.
   final Color sombra;
 
+  /// Colores semánticos del modo claro.
   static const claro = ColoresSemanticos(
     exito: Color(0xFF1E7F46),
     exitoSuave: Color(0xFFE3F5EA),
@@ -67,6 +84,7 @@ class ColoresSemanticos extends ThemeExtension<ColoresSemanticos> {
     sombra: Color(0x141B3A6B),
   );
 
+  /// Colores semánticos del modo oscuro.
   static const oscuro = ColoresSemanticos(
     exito: Color(0xFF6DD39A),
     exitoSuave: Color(0xFF173A28),
@@ -108,11 +126,16 @@ class ColoresSemanticos extends ThemeExtension<ColoresSemanticos> {
 
 /// Atajos para leer el tema desde el [BuildContext]: `context.colores`, `context.textos`, `context.esOscuro`.
 extension ContextoTema on BuildContext {
+  /// Tema actual.
   ThemeData get tema => Theme.of(this);
+  /// Esquema de colores del tema actual.
   ColorScheme get esquema => Theme.of(this).colorScheme;
+  /// Estilos de texto del tema actual.
   TextTheme get textos => Theme.of(this).textTheme;
+  /// Colores.
   ColoresSemanticos get colores =>
       Theme.of(this).extension<ColoresSemanticos>() ?? ColoresSemanticos.claro;
+  /// Indica si es oscuro.
   bool get esOscuro => Theme.of(this).brightness == Brightness.dark;
 
   /// true en tabletas, escritorio o teléfono horizontal amplio.
@@ -123,7 +146,9 @@ extension ContextoTema on BuildContext {
 class TemaLava {
   const TemaLava._();
 
+  /// Radio.
   static const double radio = 18;
+  /// Radio tarjeta.
   static const double radioTarjeta = 22;
 
   // Se construyen una sola vez: crear un ThemeData nuevo en cada
@@ -131,7 +156,9 @@ class TemaLava {
   // (lento y fuente de errores al cambiar de pantalla).
   static final ThemeData _claro = _construir(Brightness.light);
   static final ThemeData _oscuro = _construir(Brightness.dark);
+  /// Tema claro de LavaYa.
   static ThemeData claro() => _claro;
+  /// Tema oscuro de LavaYa.
   static ThemeData oscuro() => _oscuro;
 
   static ThemeData _construir(Brightness brillo) {

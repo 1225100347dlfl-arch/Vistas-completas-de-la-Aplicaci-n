@@ -6,9 +6,11 @@ class Validadores {
 
   static final RegExp _correo = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]{2,}$');
 
+  /// Valida requerido. Devuelve el mensaje de error, o `null` si es correcto.
   static String? requerido(String? v, [String campo = 'Este campo']) =>
       (v == null || v.trim().isEmpty) ? '$campo es obligatorio' : null;
 
+  /// Valida nombre. Devuelve el mensaje de error, o `null` si es correcto.
   static String? nombre(String? v) {
     final t = v?.trim() ?? '';
     if (t.isEmpty) return 'Escribe tu nombre';
@@ -17,6 +19,7 @@ class Validadores {
     return null;
   }
 
+  /// Valida apellidos. Devuelve el mensaje de error, o `null` si es correcto.
   static String? apellidos(String? v) {
     final t = v?.trim() ?? '';
     if (t.isEmpty) return 'Escribe tus apellidos';
@@ -24,6 +27,7 @@ class Validadores {
     return null;
   }
 
+  /// Valida correo. Devuelve el mensaje de error, o `null` si es correcto.
   static String? correo(String? v) {
     final t = v?.trim() ?? '';
     if (t.isEmpty) return 'Escribe tu correo';
@@ -50,12 +54,14 @@ class Validadores {
     return null;
   }
 
+  /// Valida confirmar. Devuelve el mensaje de error, o `null` si es correcto.
   static String? confirmar(String? v, String original) {
     if (v == null || v.isEmpty) return 'Confirma tu contraseña';
     if (v != original) return 'Las contraseñas no coinciden';
     return null;
   }
 
+  /// Valida código postal. Devuelve el mensaje de error, o `null` si es correcto.
   static String? codigoPostal(String? v) {
     final t = v?.trim() ?? '';
     if (!RegExp(r'^\d{5}$').hasMatch(t)) return 'Código postal de 5 dígitos';
@@ -82,6 +88,7 @@ class Validadores {
     return null;
   }
 
+  /// Valida número de opcional. Devuelve el mensaje de error, o `null` si es correcto.
   static String? numeroOpcional(String? v) {
     final t = (v ?? '').trim();
     if (t.isEmpty) return null;
@@ -91,11 +98,13 @@ class Validadores {
     return null;
   }
 
+  /// Valida motivo. Devuelve el mensaje de error, o `null` si es correcto.
   static String? motivo(String? v) {
     final t = v?.trim() ?? '';
     if (t.length < 3) return 'Escribe el motivo (mínimo 3 caracteres)';
     return null;
   }
 
+  /// Convierte un texto a número aceptando coma o punto decimal, o `null` si no es válido.
   static double? aNumero(String? v) => double.tryParse((v ?? '').trim().replaceAll(',', '.'));
 }

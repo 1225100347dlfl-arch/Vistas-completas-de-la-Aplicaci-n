@@ -13,6 +13,7 @@ import '../../../core/tema/iconos.dart';
 /// Centro de notificaciones. La lista llega por Realtime, así que se
 /// sincroniza entre los dispositivos del usuario (leer en uno la marca en todos).
 class NotificacionesPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [NotificacionesPantalla].
   const NotificacionesPantalla({super.key});
 
   @override

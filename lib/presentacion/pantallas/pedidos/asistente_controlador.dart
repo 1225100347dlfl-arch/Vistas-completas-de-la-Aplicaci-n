@@ -19,6 +19,7 @@ import '../../../servicios/servicio_archivos.dart';
 /// (al guardar, al adjuntar archivos o al enviar): los archivos necesitan un
 /// pedido existente para quedar protegidos por las reglas de acceso.
 class AsistentePedidoControlador extends ChangeNotifier {
+  /// Crea una instancia de [AsistentePedidoControlador].
   AsistentePedidoControlador({
     required PedidosRepositorio pedidos,
     required ArchivosRepositorio archivos,
@@ -31,37 +32,55 @@ class AsistentePedidoControlador extends ChangeNotifier {
   final ArchivosRepositorio _archivos;
   final DateTime Function() _reloj;
 
+  /// Total pasos.
   static const int totalPasos = 4;
 
+  /// Paso.
   int paso = 0;
+  /// Identificador de pedido.
   String? pedidoId;
+  /// Comentarios.
   String comentarios = '';
+  /// Fecha deseada.
   DateTime? fechaDeseada;
+  /// Indica si requiere entrega.
   bool requiereEntrega = false;
+  /// Dirección.
   Direccion? direccion;
+  /// Método de pago.
   String metodoPago = 'efectivo';
 
   /// Recolección a domicilio: fecha y hora en un solo dato.
   DateTime? fechaRecoleccion;
+  /// Notas de repartidor.
   String notasRepartidor = '';
+  /// Líneas.
   List<LineaBorrador> lineas = [];
 
   /// Suma de cantidad × precio de referencia (null si algo se cotiza a la medida).
   double? get precioEstimadoActual => precioEstimado(lineas);
+  /// Archivos.
   List<ArchivoPedido> archivos = [];
+  /// Estimacion.
   EstimacionEntrega? estimacion;
+  /// Indica si está estimando.
   bool estimando = false;
+  /// Indica si está ocupado.
   bool ocupado = false;
+  /// Indica si está cargando.
   bool cargando = false;
+  /// Error carga.
   Object? errorCarga;
 
   Timer? _esperaEstimacion;
   bool _cambiosSinGuardar = false;
+  /// Indica si está cambios sin guardar.
   bool get cambiosSinGuardar => _cambiosSinGuardar;
 
   // -------------------------------------------------------------------
   // Carga de un borrador existente (continuar o repetir pedido)
   // -------------------------------------------------------------------
+  /// Carga un borrador guardado para seguir editándolo.
   Future<void> cargarBorrador(String id, List<Servicio> catalogo, List<Direccion> direcciones) async {
     cargando = true;
     errorCarga = null;
@@ -106,36 +125,43 @@ class AsistentePedidoControlador extends ChangeNotifier {
   // -------------------------------------------------------------------
   // Paso 1
   // -------------------------------------------------------------------
+  /// Cambia los comentarios generales del pedido.
   void cambiarComentarios(String v) {
     comentarios = v;
     _marcar();
   }
 
+  /// Cambia la fecha de entrega deseada.
   void cambiarFecha(DateTime? f) {
     fechaDeseada = f;
     _marcar(notificar: true);
   }
 
+  /// Indica si el pedido se entrega a domicilio.
   void cambiarRequiereEntrega(bool v) {
     requiereEntrega = v;
     _marcar(notificar: true);
   }
 
+  /// Cambia la fecha y hora de recolección.
   void cambiarRecoleccion(DateTime? f) {
     fechaRecoleccion = f;
     _marcar(notificar: true);
   }
 
+  /// Cambia las notas para el repartidor.
   void cambiarNotasRepartidor(String v) {
     notasRepartidor = v;
     _marcar();
   }
 
+  /// Cambia el método de pago elegido.
   void cambiarMetodoPago(String clave) {
     metodoPago = clave;
     _marcar(notificar: true);
   }
 
+  /// Cambia la dirección de recolección y entrega.
   void cambiarDireccion(Direccion? d) {
     direccion = d;
     _marcar(notificar: true);
@@ -144,12 +170,14 @@ class AsistentePedidoControlador extends ChangeNotifier {
   // -------------------------------------------------------------------
   // Paso 2: detalles
   // -------------------------------------------------------------------
+  /// Agrega un servicio al pedido.
   void agregarLinea(LineaBorrador l) {
     lineas = [...lineas, l];
     _marcar(notificar: true);
     _programarEstimacion();
   }
 
+  /// Reemplaza el servicio de la posición [i].
   void reemplazarLinea(int i, LineaBorrador l) {
     final copia = [...lineas];
     copia[i] = l.copiarCon(idServidor: lineas[i].idServidor);
@@ -158,6 +186,7 @@ class AsistentePedidoControlador extends ChangeNotifier {
     _programarEstimacion();
   }
 
+  /// Quita el servicio de la posición [i].
   void quitarLinea(int i) {
     lineas = [...lineas]..removeAt(i);
     _marcar(notificar: true);
@@ -174,6 +203,7 @@ class AsistentePedidoControlador extends ChangeNotifier {
   // -------------------------------------------------------------------
   // Avisos del asistente y navegación entre pasos
   // -------------------------------------------------------------------
+  /// Avisos que corresponden al paso [p] del asistente.
   List<AvisoAsistente> avisosDelPaso(int p) => switch (p) {
         0 => ValidadorPedido.paso1(
             requiereEntrega: requiereEntrega,
@@ -188,8 +218,10 @@ class AsistentePedidoControlador extends ChangeNotifier {
         _ => const [],
       };
 
+  /// Indica si paso válido.
   bool pasoValido(int p) => !avisosDelPaso(p).any((a) => a.bloquea);
 
+  /// Errores que impiden enviar el pedido.
   List<AvisoAsistente> get erroresParaEnviar => ValidadorPedido.errores(
         requiereEntrega: requiereEntrega,
         direccion: direccion,
@@ -199,6 +231,7 @@ class AsistentePedidoControlador extends ChangeNotifier {
         fechaRecoleccion: fechaRecoleccion,
       );
 
+  /// Avanza al paso siguiente.
   bool siguiente() {
     if (!pasoValido(paso) || paso >= totalPasos - 1) return false;
     paso++;
@@ -206,12 +239,14 @@ class AsistentePedidoControlador extends ChangeNotifier {
     return true;
   }
 
+  /// Regresa al paso anterior.
   void anterior() {
     if (paso == 0) return;
     paso--;
     notifyListeners();
   }
 
+  /// Va directamente al paso [p] si los anteriores están completos.
   void irAPaso(int p) {
     if (p < 0 || p >= totalPasos) return;
     for (var i = 0; i < p; i++) {
@@ -237,6 +272,7 @@ class AsistentePedidoControlador extends ChangeNotifier {
     _esperaEstimacion = Timer(inmediato ? Duration.zero : const Duration(milliseconds: 600), actualizarEstimacion);
   }
 
+  /// Recalcula la fecha estimada de entrega.
   Future<void> actualizarEstimacion() async {
     if (lineas.isEmpty) return;
     estimando = true;
@@ -293,8 +329,10 @@ class AsistentePedidoControlador extends ChangeNotifier {
     }
   }
 
+  /// Guarda el borrador y devuelve su id.
   Future<String> guardarBorrador() => _ocupado(_asegurarBorrador);
 
+  /// Sube los archivos elegidos y los adjunta al borrador.
   Future<void> adjuntar(List<ArchivoSeleccionado> seleccion) => _ocupado(() async {
         if (seleccion.isEmpty) return;
         final id = await _asegurarBorrador();
@@ -305,6 +343,7 @@ class AsistentePedidoControlador extends ChangeNotifier {
         }
       });
 
+  /// Quita un archivo adjunto del borrador.
   Future<void> quitarArchivo(ArchivoPedido a) => _ocupado(() async {
         await _archivos.eliminar(a);
         archivos = archivos.where((x) => x.id != a.id).toList();

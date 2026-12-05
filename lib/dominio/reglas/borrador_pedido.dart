@@ -3,6 +3,7 @@ import '../entidades/servicio.dart';
 
 /// Una línea del pedido mientras se está armando en el asistente.
 class LineaBorrador {
+  /// Crea una instancia de [LineaBorrador].
   const LineaBorrador({
     required this.servicio,
     required this.cantidad,
@@ -15,13 +16,20 @@ class LineaBorrador {
 
   /// id de detalles_pedido si ya se guardó; null si es nueva.
   final String? idServidor;
+  /// Servicio.
   final Servicio servicio;
+  /// Cantidad.
   final double cantidad;
+  /// Tamaño.
   final String? tamano;
+  /// Material.
   final String? material;
+  /// Acabado.
   final String? acabado;
+  /// Especificaciones.
   final String? especificaciones;
 
+  /// Devuelve una copia de la línea con los campos indicados cambiados.
   LineaBorrador copiarCon({
     String? idServidor,
     Servicio? servicio,
@@ -41,6 +49,7 @@ class LineaBorrador {
         especificaciones: especificaciones ?? this.especificaciones,
       );
 
+  /// Convierte el objeto en un mapa para guardarlo en Supabase.
   Map<String, dynamic> aMapa(String pedidoId) => {
         'pedido_id': pedidoId,
         'servicio_id': servicio.id,
@@ -51,20 +60,32 @@ class LineaBorrador {
         'especificaciones': _limpio(especificaciones),
       };
 
+  /// Datos de la línea en el formato que espera la función SQL de estimación.
   Map<String, dynamic> aMapaEstimador() => {'servicio_id': servicio.id, 'cantidad': cantidad};
 
   static String? _limpio(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 }
 
 /// Gravedad de un aviso del asistente de pedidos.
-enum NivelAviso { error, advertencia, consejo }
+enum NivelAviso {
+  /// Impide continuar hasta corregirlo.
+  error,
+  /// Se puede continuar, pero conviene revisarlo.
+  advertencia,
+  /// Sugerencia para mejorar el pedido.
+  consejo,
+}
 
 /// Aviso que muestra el asistente de pedidos mientras el cliente llena los pasos.
 class AvisoAsistente {
+  /// Crea una instancia de [AvisoAsistente].
   const AvisoAsistente(this.nivel, this.mensaje);
+  /// Nivel.
   final NivelAviso nivel;
+  /// Mensaje.
   final String mensaje;
 
+  /// Indica si está bloquea.
   bool get bloquea => nivel == NivelAviso.error;
 }
 
@@ -73,6 +94,7 @@ class AvisoAsistente {
 class ValidadorPedido {
   const ValidadorPedido._();
 
+  /// Avisos del paso 1 del asistente (fecha, hora y dirección).
   static List<AvisoAsistente> paso1({
     required bool requiereEntrega,
     required Direccion? direccion,
@@ -135,6 +157,7 @@ class ValidadorPedido {
     return avisos;
   }
 
+  /// Avisos del paso 2 del asistente (servicios y cantidades).
   static List<AvisoAsistente> paso2(List<LineaBorrador> lineas) {
     final avisos = <AvisoAsistente>[];
     if (lineas.isEmpty) {
@@ -161,6 +184,7 @@ class ValidadorPedido {
     return avisos;
   }
 
+  /// Avisos del paso 3 del asistente (archivos y especificaciones).
   static List<AvisoAsistente> paso3({required int archivos, required List<LineaBorrador> lineas}) {
     if (archivos == 0 && lineas.any((l) => (l.especificaciones ?? '').toLowerCase().contains('mancha'))) {
       return const [

@@ -22,6 +22,7 @@ import '../../../core/tema/iconos.dart';
 // =====================================================================
 /// Catálogo de servicios con precios estimados para el cliente.
 class CatalogoPantalla extends ConsumerWidget {
+  /// Crea una instancia de [CatalogoPantalla].
   const CatalogoPantalla({super.key});
 
   @override
@@ -117,6 +118,7 @@ class _TarjetaServicio extends StatelessWidget {
 // =====================================================================
 /// Lista de repartidores con su estado operativo (administración).
 class RepartidoresPantalla extends ConsumerWidget {
+  /// Crea una instancia de [RepartidoresPantalla].
   const RepartidoresPantalla({super.key});
 
   @override
@@ -270,6 +272,7 @@ class _Dato extends StatelessWidget {
 // =====================================================================
 /// Calificaciones de los clientes con promedio y comentarios (personal).
 class CalificacionesPantalla extends ConsumerWidget {
+  /// Crea una instancia de [CalificacionesPantalla].
   const CalificacionesPantalla({super.key});
 
   @override
@@ -346,8 +349,11 @@ class CalificacionesPantalla extends ConsumerWidget {
 
 /// Fila de estrellas de solo lectura para mostrar una calificación.
 class Estrellas extends StatelessWidget {
+  /// Crea una instancia de [Estrellas].
   const Estrellas(this.valor, {super.key, this.tamano = 20});
+  /// Valor que se guarda en la base de datos.
   final int valor;
+  /// Tamaño.
   final double tamano;
 
   @override

@@ -7,6 +7,7 @@ import '../../../core/tema/iconos.dart';
 
 /// Tres pantallas de bienvenida que se muestran solo la primera vez.
 class BienvenidaPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [BienvenidaPantalla].
   const BienvenidaPantalla({super.key});
 
   @override

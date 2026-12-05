@@ -8,10 +8,15 @@ import '../entidades/varios.dart';
 
 /// Un pendiente del administrador, con la ruta a la que lleva.
 class AccionPendiente {
+  /// Crea una instancia de [AccionPendiente].
   const AccionPendiente({required this.clave, required this.cantidad, required this.texto, required this.ruta});
+  /// Clave.
   final String clave;
+  /// Cantidad.
   final int cantidad;
+  /// Texto.
   final String texto;
+  /// Ruta.
   final String ruta;
 }
 
@@ -78,11 +83,16 @@ ServicioRuta? siguienteParada(List<ServicioRuta> lista) {
 
 /// Avance del día del repartidor: entregados hoy contra todo lo que tiene.
 class ProgresoDia {
+  /// Crea una instancia de [ProgresoDia].
   const ProgresoDia({required this.hechos, required this.total});
+  /// Hechos.
   final int hechos;
+  /// Total.
   final int total;
 
+  /// Avance como fracción entre 0 y 1.
   double get fraccion => total == 0 ? 0 : (hechos / total).clamp(0, 1).toDouble();
+  /// Indica si está completo.
   bool get completo => total > 0 && hechos >= total;
 }
 

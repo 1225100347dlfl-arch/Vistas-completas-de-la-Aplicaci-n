@@ -20,6 +20,7 @@ import '../../../core/tema/iconos.dart';
 /// Seguimiento del pedido activo (pestaña del cliente). Si hay varios
 /// pedidos en curso se elige cuál ver.
 class SeguimientoPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [SeguimientoPantalla].
   const SeguimientoPantalla({super.key, this.pedidoId});
 
   /// Si viene, se muestra ese pedido (por ejemplo desde una notificación).
@@ -90,7 +91,9 @@ class _SeguimientoPantallaState extends ConsumerState<SeguimientoPantalla> {
 
 /// Mapa (solo con el pedido en ruta) + línea de tiempo del pedido.
 class VistaSeguimiento extends ConsumerStatefulWidget {
+  /// Crea una instancia de [VistaSeguimiento].
   const VistaSeguimiento({super.key, required this.pedidoId});
+  /// Identificador de pedido.
   final String pedidoId;
 
   @override

@@ -10,19 +10,31 @@ import '../../core/tema/iconos.dart';
 const centroPorDefecto = LatLng(21.1561, -100.9318);
 
 /// Tipo de marcador en el mapa: repartidor, destino o punto elegido.
-enum TipoMarcador { repartidor, destino, seleccion }
+enum TipoMarcador {
+  /// Posición actual del repartidor.
+  repartidor,
+  /// Dirección de recolección o entrega.
+  destino,
+  /// Punto que la persona eligió en el mapa.
+  seleccion,
+}
 
 /// Marcador que se dibuja sobre el mapa de OpenStreetMap.
 class MarcadorMapa {
+  /// Crea una instancia de [MarcadorMapa].
   const MarcadorMapa(this.punto, this.tipo, {this.etiqueta});
+  /// Punto.
   final LatLng punto;
+  /// Tipo.
   final TipoMarcador tipo;
+  /// Texto que se muestra al usuario.
   final String? etiqueta;
 }
 
 /// Mapa con mosaicos de OpenStreetMap (no requiere llave de API).
 /// Si hay dos o más marcadores, la vista se ajusta para mostrarlos todos.
 class MapaLava extends StatelessWidget {
+  /// Crea una instancia de [MapaLava].
   const MapaLava({
     super.key,
     this.marcadores = const [],
@@ -34,11 +46,17 @@ class MapaLava extends StatelessWidget {
     this.linea = false,
   });
 
+  /// Marcadores.
   final List<MarcadorMapa> marcadores;
+  /// Alto.
   final double alto;
+  /// Indica si está interactivo.
   final bool interactivo;
+  /// Se llama al tocar.
   final void Function(LatLng punto)? alTocar;
+  /// Controlador.
   final MapController? controlador;
+  /// Zoom.
   final double zoom;
 
   /// Dibuja una línea recta entre los dos primeros marcadores.

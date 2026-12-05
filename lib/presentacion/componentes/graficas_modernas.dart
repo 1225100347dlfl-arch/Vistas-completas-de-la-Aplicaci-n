@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 /// Gráfica de línea pequeña (sparkline) que se dibuja de izquierda a derecha,
 /// con relleno degradado y un punto en el último valor.
 class LineaTendencia extends StatelessWidget {
+  /// Crea una instancia de [LineaTendencia].
   const LineaTendencia({super.key, required this.valores, this.color = Colors.white, this.alto = 64});
+  /// Valores.
   final List<int> valores;
+  /// Color.
   final Color color;
+  /// Alto.
   final double alto;
 
   @override
@@ -89,16 +93,23 @@ class _PintorLinea extends CustomPainter {
 
 /// Segmento de una gráfica de dona con valor, etiqueta y color.
 class SegmentoDona {
+  /// Crea una instancia de [SegmentoDona].
   const SegmentoDona(this.valor, this.color);
+  /// Valor que se guarda en la base de datos.
   final double valor;
+  /// Color.
   final Color color;
 }
 
 /// Gráfica de dona animada con un texto al centro.
 class Dona extends StatelessWidget {
+  /// Crea una instancia de [Dona].
   const Dona({super.key, required this.segmentos, this.tamano = 132, this.centro});
+  /// Segmentos.
   final List<SegmentoDona> segmentos;
+  /// Tamaño.
   final double tamano;
+  /// Centro.
   final Widget? centro;
 
   @override

@@ -5,10 +5,14 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Error que se le puede mostrar a la persona tal cual.
 class ErrorApp implements Exception {
+  /// Crea una instancia de [ErrorApp].
   const ErrorApp(this.mensaje, {this.sinConexion = false, this.sinPermiso = false});
 
+  /// Mensaje.
   final String mensaje;
+  /// Indica si está sin conexión.
   final bool sinConexion;
+  /// Indica si está sin permiso.
   final bool sinPermiso;
 
   @override

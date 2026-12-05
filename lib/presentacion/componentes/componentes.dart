@@ -12,11 +12,16 @@ import '../../core/tema/iconos.dart';
 // ---------------------------------------------------------------------
 /// Tarjeta base de LavaYa con bordes redondeados y animación al tocar.
 class Tarjeta extends StatefulWidget {
+  /// Crea una instancia de [Tarjeta].
   const Tarjeta({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.onTap, this.color});
 
+  /// Child.
   final Widget child;
+  /// Padding.
   final EdgeInsetsGeometry padding;
+  /// Acción que se ejecuta para on tap.
   final VoidCallback? onTap;
+  /// Color.
   final Color? color;
 
   @override
@@ -76,8 +81,11 @@ class _TarjetaState extends State<Tarjeta> {
 /// Hace aparecer a su hijo deslizándose hacia arriba, con un retraso según
 /// su posición ([indice]) para que las secciones entren una tras otra.
 class AparecerEscalonado extends StatefulWidget {
+  /// Crea una instancia de [AparecerEscalonado].
   const AparecerEscalonado({super.key, required this.indice, required this.child});
+  /// Indice.
   final int indice;
+  /// Child.
   final Widget child;
 
   @override
@@ -121,10 +129,15 @@ class _AparecerEscalonadoState extends State<AparecerEscalonado> with SingleTick
 
 /// Título de una sección con acción opcional a la derecha.
 class TituloSeccion extends StatelessWidget {
+  /// Crea una instancia de [TituloSeccion].
   const TituloSeccion(this.texto, {super.key, this.accion, this.alAccion, this.icono});
+  /// Texto.
   final String texto;
+  /// Acción.
   final String? accion;
+  /// Se llama al acción.
   final VoidCallback? alAccion;
+  /// Ícono.
   final IconData? icono;
 
   @override
@@ -144,10 +157,15 @@ class TituloSeccion extends StatelessWidget {
 
 /// Ícono dentro de un círculo de color suave.
 class IconoBurbuja extends StatelessWidget {
+  /// Crea una instancia de [IconoBurbuja].
   const IconoBurbuja(this.icono, {super.key, this.color, this.fondo, this.tamano = 44});
+  /// Ícono.
   final IconData icono;
+  /// Color.
   final Color? color;
+  /// Fondo.
   final Color? fondo;
+  /// Tamaño.
   final double tamano;
 
   @override
@@ -164,10 +182,15 @@ class IconoBurbuja extends StatelessWidget {
 
 /// Etiqueta pequeña redondeada con texto e ícono opcional.
 class Pildora extends StatelessWidget {
+  /// Crea una instancia de [Pildora].
   const Pildora(this.texto, {super.key, required this.color, required this.fondo, this.icono});
+  /// Texto.
   final String texto;
+  /// Color.
   final Color color;
+  /// Fondo.
   final Color fondo;
+  /// Ícono.
   final IconData? icono;
 
   @override
@@ -186,6 +209,7 @@ class Pildora extends StatelessWidget {
 // ---------------------------------------------------------------------
 // Estados y prioridades con color semántico
 // ---------------------------------------------------------------------
+/// Color, fondo e ícono con que se muestra cada estado de pedido.
 ({Color color, Color fondo, IconData icono}) estiloEstado(BuildContext context, EstadoPedido e) {
   final c = context.colores;
   return switch (e) {
@@ -205,7 +229,9 @@ class Pildora extends StatelessWidget {
 
 /// Chip con el color y nombre del estado de un pedido.
 class ChipEstado extends StatelessWidget {
+  /// Crea una instancia de [ChipEstado].
   const ChipEstado(this.estado, {super.key});
+  /// Estado.
   final EstadoPedido estado;
 
   @override
@@ -220,8 +246,11 @@ class ChipEstado extends StatelessWidget {
 
 /// Chip con la prioridad de un pedido.
 class ChipPrioridad extends StatelessWidget {
+  /// Crea una instancia de [ChipPrioridad].
   const ChipPrioridad(this.prioridad, {super.key, this.mostrarNormal = false});
+  /// Prioridad.
   final Prioridad prioridad;
+  /// Indica si se debe mostrar normal.
   final bool mostrarNormal;
 
   @override
@@ -240,7 +269,9 @@ class ChipPrioridad extends StatelessWidget {
 
 /// Chip con el estado de una cotización.
 class ChipCotizacion extends StatelessWidget {
+  /// Crea una instancia de [ChipCotizacion].
   const ChipCotizacion(this.estado, {super.key});
+  /// Estado.
   final EstadoCotizacion estado;
 
   @override
@@ -261,7 +292,9 @@ class ChipCotizacion extends StatelessWidget {
 // ---------------------------------------------------------------------
 /// Indicador de carga centrado.
 class VistaCargando extends StatelessWidget {
+  /// Crea una instancia de [VistaCargando].
   const VistaCargando({super.key, this.mensaje});
+  /// Mensaje.
   final String? mensaje;
 
   @override
@@ -280,7 +313,9 @@ class VistaCargando extends StatelessWidget {
 
 /// Indicador de carga de marca: una lavadora con un anillo que gira.
 class IndicadorLava extends StatefulWidget {
+  /// Crea una instancia de [IndicadorLava].
   const IndicadorLava({super.key, this.tamano = 52});
+  /// Tamaño.
   final double tamano;
 
   @override
@@ -338,8 +373,11 @@ class _IndicadorLavaState extends State<IndicadorLava> with SingleTickerProvider
 /// Marcadores grises con brillo que se desplaza: muestran la forma del
 /// contenido mientras carga, en lugar de un círculo girando.
 class EsqueletoLista extends StatefulWidget {
+  /// Crea una instancia de [EsqueletoLista].
   const EsqueletoLista({super.key, this.elementos = 3, this.alto = 96});
+  /// Elementos.
   final int elementos;
+  /// Alto.
   final double alto;
 
   @override
@@ -416,6 +454,7 @@ class _EsqueletoListaState extends State<EsqueletoLista> with SingleTickerProvid
 
 /// Estado vacío ilustrado: icono grande sobre círculos concéntricos.
 class VistaVacia extends StatelessWidget {
+  /// Crea una instancia de [VistaVacia].
   const VistaVacia({
     super.key,
     required this.icono,
@@ -425,10 +464,15 @@ class VistaVacia extends StatelessWidget {
     this.alAccion,
   });
 
+  /// Ícono.
   final IconData icono;
+  /// Título.
   final String titulo;
+  /// Mensaje.
   final String? mensaje;
+  /// Acción.
   final String? accion;
+  /// Se llama al acción.
   final VoidCallback? alAccion;
 
   @override
@@ -471,8 +515,11 @@ class VistaVacia extends StatelessWidget {
 
 /// Mensaje de error con botón para reintentar.
 class VistaError extends StatelessWidget {
+  /// Crea una instancia de [VistaError].
   const VistaError({super.key, required this.error, this.alReintentar});
+  /// Error.
   final Object error;
+  /// Se llama al reintentar.
   final VoidCallback? alReintentar;
 
   @override
@@ -490,11 +537,16 @@ class VistaError extends StatelessWidget {
 
 /// Muestra carga / error / datos de un AsyncValue de forma uniforme.
 class VistaAsync<T> extends StatelessWidget {
+  /// Crea una instancia de [VistaAsync].
   const VistaAsync({super.key, required this.valor, required this.datos, this.alReintentar, this.cargando});
 
+  /// Valor que se guarda en la base de datos.
   final AsyncValue<T> valor;
+  /// Acción que se ejecuta para datos.
   final Widget Function(T datos) datos;
+  /// Se llama al reintentar.
   final VoidCallback? alReintentar;
+  /// Cargando.
   final Widget? cargando;
 
   @override
@@ -514,6 +566,7 @@ class VistaAsync<T> extends StatelessWidget {
 // ---------------------------------------------------------------------
 /// Botón principal que se deshabilita mientras su acción asíncrona está en curso (evita envíos dobles).
 class BotonAccion extends StatefulWidget {
+  /// Crea una instancia de [BotonAccion].
   const BotonAccion({
     super.key,
     required this.texto,
@@ -524,13 +577,18 @@ class BotonAccion extends StatefulWidget {
     this.color,
   });
 
+  /// Texto.
   final String texto;
 
   /// Si devuelve un Future, el botón queda deshabilitado hasta que termina.
   final Future<void> Function()? alPresionar;
+  /// Ícono.
   final IconData? icono;
+  /// Estilo.
   final EstiloBoton estilo;
+  /// Indica si está expandido.
   final bool expandido;
+  /// Color.
   final Color? color;
 
   @override
@@ -538,7 +596,16 @@ class BotonAccion extends StatefulWidget {
 }
 
 /// Estilos disponibles para [BotonAccion].
-enum EstiloBoton { relleno, tonal, contorno, texto }
+enum EstiloBoton {
+  /// Botón relleno con el color principal.
+  relleno,
+  /// Botón con fondo de color suave.
+  tonal,
+  /// Botón con borde y sin relleno.
+  contorno,
+  /// Botón de solo texto.
+  texto,
+}
 
 class _BotonAccionState extends State<BotonAccion> {
   bool _ocupado = false;
@@ -699,8 +766,11 @@ Future<String?> pedirTexto(
 // ---------------------------------------------------------------------
 /// Círculo con las iniciales de una persona.
 class Avatar extends StatelessWidget {
+  /// Crea una instancia de [Avatar].
   const Avatar(this.iniciales, {super.key, this.radio = 22});
+  /// Iniciales.
   final String iniciales;
+  /// Radio.
   final double radio;
 
   @override
@@ -718,6 +788,7 @@ class Avatar extends StatelessWidget {
 
 /// Tarjeta con un número destacado, su etiqueta e ícono (para los paneles).
 class TarjetaDato extends StatelessWidget {
+  /// Crea una instancia de [TarjetaDato].
   const TarjetaDato({
     super.key,
     required this.icono,
@@ -727,10 +798,15 @@ class TarjetaDato extends StatelessWidget {
     this.onTap,
   });
 
+  /// Ícono.
   final IconData icono;
+  /// Valor que se guarda en la base de datos.
   final String valor;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
+  /// Color.
   final Color? color;
+  /// Acción que se ejecuta para on tap.
   final VoidCallback? onTap;
 
   @override
@@ -774,7 +850,9 @@ class TarjetaDato extends StatelessWidget {
 
 /// Cuadrícula adaptable para tarjetas de datos.
 class CuadriculaDatos extends StatelessWidget {
+  /// Crea una instancia de [CuadriculaDatos].
   const CuadriculaDatos({super.key, required this.hijos});
+  /// Hijos.
   final List<Widget> hijos;
 
   @override
@@ -794,8 +872,11 @@ class CuadriculaDatos extends StatelessWidget {
 
 /// Campo de texto para buscar en listas.
 class CampoBusqueda extends StatelessWidget {
+  /// Crea una instancia de [CampoBusqueda].
   const CampoBusqueda({super.key, required this.alCambiar, this.pista = 'Buscar'});
+  /// Se llama al cambiar.
   final ValueChanged<String> alCambiar;
+  /// Pista.
   final String pista;
 
   @override
@@ -814,9 +895,13 @@ class CampoBusqueda extends StatelessWidget {
 
 /// Fila de etiqueta y valor para tarjetas de detalle.
 class FilaDato extends StatelessWidget {
+  /// Crea una instancia de [FilaDato].
   const FilaDato(this.etiqueta, this.valor, {super.key, this.icono});
+  /// Texto que se muestra al usuario.
   final String etiqueta;
+  /// Valor que se guarda en la base de datos.
   final String valor;
+  /// Ícono.
   final IconData? icono;
 
   @override
@@ -837,8 +922,11 @@ class FilaDato extends StatelessWidget {
 
 /// Contenedor con ancho máximo para que en pantallas grandes no se estire.
 class Centrado extends StatelessWidget {
+  /// Crea una instancia de [Centrado].
   const Centrado({super.key, required this.child, this.anchoMaximo = 1100});
+  /// Child.
   final Widget child;
+  /// Ancho máximo.
   final double anchoMaximo;
 
   @override
@@ -853,6 +941,7 @@ class Centrado extends StatelessWidget {
 
 /// Tarjeta de sección con ícono en degradado, título y explicación corta.
 class SeccionTarjeta extends StatelessWidget {
+  /// Crea una instancia de [SeccionTarjeta].
   const SeccionTarjeta({
     super.key,
     required this.icono,
@@ -861,10 +950,15 @@ class SeccionTarjeta extends StatelessWidget {
     this.subtitulo,
     this.color = PaletaLava.primario,
   });
+  /// Ícono.
   final IconData icono;
+  /// Color.
   final Color color;
+  /// Título.
   final String titulo;
+  /// Subtítulo.
   final String? subtitulo;
+  /// Child.
   final Widget child;
 
   @override
@@ -894,9 +988,13 @@ class SeccionTarjeta extends StatelessWidget {
 
 /// Cuadro redondeado con degradado del color dado y un ícono blanco.
 class IconoDegradado extends StatelessWidget {
+  /// Crea una instancia de [IconoDegradado].
   const IconoDegradado(this.icono, {super.key, this.color = PaletaLava.primario, this.tamano = 46});
+  /// Ícono.
   final IconData icono;
+  /// Color.
   final Color color;
+  /// Tamaño.
   final double tamano;
 
   @override
@@ -920,6 +1018,7 @@ class IconoDegradado extends StatelessWidget {
 
 /// Fila de menú moderna: ícono en degradado, título, descripción y flecha.
 class FilaMenu extends StatelessWidget {
+  /// Crea una instancia de [FilaMenu].
   const FilaMenu({
     super.key,
     required this.icono,
@@ -929,11 +1028,17 @@ class FilaMenu extends StatelessWidget {
     this.alTocar,
     this.extremo,
   });
+  /// Ícono.
   final IconData icono;
+  /// Título.
   final String titulo;
+  /// Subtítulo.
   final String? subtitulo;
+  /// Color.
   final Color color;
+  /// Se llama al tocar.
   final VoidCallback? alTocar;
+  /// Extremo.
   final Widget? extremo;
 
   @override
@@ -970,6 +1075,7 @@ class FilaMenu extends StatelessWidget {
 /// ejecuta [alConfirmar]. Con lector de pantalla se activa con doble toque
 /// y pasa por [alActivarAccesible] (normalmente una confirmación).
 class DeslizarParaConfirmar extends StatefulWidget {
+  /// Crea una instancia de [DeslizarParaConfirmar].
   const DeslizarParaConfirmar({
     super.key,
     required this.texto,
@@ -979,10 +1085,15 @@ class DeslizarParaConfirmar extends StatefulWidget {
     this.alActivarAccesible,
   });
 
+  /// Texto.
   final String texto;
+  /// Ícono.
   final IconData icono;
+  /// Color.
   final Color? color;
+  /// Se llama al confirmar.
   final Future<void> Function() alConfirmar;
+  /// Se llama al activar accesible.
   final Future<void> Function()? alActivarAccesible;
 
   @override

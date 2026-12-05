@@ -14,12 +14,16 @@ import 'dart:convert';
 class Entorno {
   const Entorno._();
 
+  /// URL del proyecto de Supabase (se pasa con --dart-define-from-file).
   static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  /// Clave pública (anon) de Supabase. Nunca la clave service_role.
   static const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
   /// Esquema de deep link para confirmar correo y recuperar contraseña.
   static const String esquemaDeepLink = 'io.lavaya.app';
+  /// Redirect login.
   static const String redirectLogin = '$esquemaDeepLink://login-callback';
+  /// Redirect recuperar.
   static const String redirectRecuperar = '$esquemaDeepLink://reset-password';
 
   /// Bucket privado de archivos de pedidos.
@@ -31,6 +35,7 @@ class Entorno {
   /// Vigencia de las URLs firmadas para descargar archivos.
   static const Duration vigenciaUrlFirmada = Duration(minutes: 10);
 
+  /// Indica si está configurado.
   static bool get configurado => supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
   /// Protección extra: si alguien pega por error la clave service_role, la app

@@ -13,6 +13,7 @@ import '../../../core/tema/iconos.dart';
 /// Agenda de entregas del personal: los próximos 14 días con la carga de
 /// trabajo estimada de cada día frente a la capacidad configurada.
 class AgendaPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [AgendaPantalla].
   const AgendaPantalla({super.key});
 
   @override

@@ -11,9 +11,12 @@ import '../../core/tema/iconos.dart';
 
 /// Tarjeta resumida de un pedido para las listas (folio, estado, servicio y precio).
 class TarjetaPedido extends StatelessWidget {
+  /// Crea una instancia de [TarjetaPedido].
   const TarjetaPedido({super.key, required this.pedido, this.mostrarCliente = false});
 
+  /// Pedido.
   final Pedido pedido;
+  /// Indica si se debe mostrar cliente.
   final bool mostrarCliente;
 
   @override

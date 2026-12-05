@@ -27,6 +27,7 @@ import '../../../core/tema/iconos.dart';
 
 /// Pantalla de inicio. Muestra un panel distinto según el rol de la persona.
 class DashboardPantalla extends ConsumerWidget {
+  /// Crea una instancia de [DashboardPantalla].
   const DashboardPantalla({super.key});
 
   @override

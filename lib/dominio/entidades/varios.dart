@@ -3,6 +3,7 @@ import 'pago.dart';
 
 /// Aviso dentro de la app para una persona usuaria, ligado opcionalmente a un pedido.
 class Notificacion {
+  /// Crea una instancia de [Notificacion].
   const Notificacion({
     required this.id,
     required this.titulo,
@@ -14,13 +15,21 @@ class Notificacion {
     this.cotizacionId,
   });
 
+  /// Identificador.
   final String id;
+  /// Identificador de pedido.
   final String? pedidoId;
+  /// Identificador de cotización.
   final String? cotizacionId;
+  /// Título.
   final String titulo;
+  /// Mensaje.
   final String mensaje;
+  /// Tipo.
   final String tipo;
+  /// Indica si está leida.
   final bool leida;
+  /// Fecha.
   final DateTime fecha;
 
   /// Pantalla que abre al tocarla.
@@ -29,6 +38,7 @@ class Notificacion {
       ? '/notificaciones'
       : (tipo == 'pedido_ruta' ? '/seguimiento/$pedidoId' : '/pedidos/$pedidoId');
 
+  /// Nombre legible del tipo de actividad.
   String get etiquetaTipo => switch (tipo) {
         'pedido_nuevo' => 'Nuevo pedido',
         'pedido_revision' => 'En revisión',
@@ -52,6 +62,7 @@ class Notificacion {
         _ => 'Aviso',
       };
 
+  /// Crea una instancia de [Notificacion] a partir de un mapa (fila de Supabase).
   factory Notificacion.desdeMapa(Map<String, dynamic> m) => Notificacion(
         id: Json.texto(m['id']),
         pedidoId: Json.textoN(m['pedido_id']),
@@ -66,6 +77,7 @@ class Notificacion {
 
 /// Evento del centro de actividad (pedido creado, pago confirmado, cambio de estado…).
 class Actividad {
+  /// Crea una instancia de [Actividad].
   const Actividad({
     required this.id,
     required this.tipo,
@@ -75,13 +87,20 @@ class Actividad {
     this.actorNombre,
   });
 
+  /// Identificador.
   final int id;
+  /// Tipo.
   final String tipo;
+  /// Descripción.
   final String descripcion;
+  /// Identificador de pedido.
   final String? pedidoId;
+  /// Nombre de actor.
   final String? actorNombre;
+  /// Fecha.
   final DateTime fecha;
 
+  /// Crea una instancia de [Actividad] a partir de un mapa (fila de Supabase).
   factory Actividad.desdeMapa(Map<String, dynamic> m) {
     final a = Json.mapa(m['actor']);
     return Actividad(
@@ -97,6 +116,7 @@ class Actividad {
 
 /// Resultado del estimador de entrega (public.estimar_entrega).
 class EstimacionEntrega {
+  /// Crea una instancia de [EstimacionEntrega].
   const EstimacionEntrega({
     required this.estimada,
     this.fecha,
@@ -106,15 +126,21 @@ class EstimacionEntrega {
     this.faltan = const [],
   });
 
+  /// Indica si está estimada.
   final bool estimada;
+  /// Fecha.
   final DateTime? fecha;
+  /// Horas de trabajo.
   final double? horasTrabajo;
+  /// Horas en cola.
   final double? horasEnCola;
+  /// Capacidad diaria.
   final double? capacidadDiaria;
 
   /// Datos que faltan para poder estimar (se muestran a la persona).
   final List<String> faltan;
 
+  /// Crea una instancia de [EstimacionEntrega] a partir de un mapa (fila de Supabase).
   factory EstimacionEntrega.desdeMapa(Map<String, dynamic> m) => EstimacionEntrega(
         estimada: m['estado'] == 'estimada' && m['fecha'] != null,
         fecha: Json.fecha(m['fecha']),
@@ -124,22 +150,29 @@ class EstimacionEntrega {
         faltan: (m['faltan'] is List) ? (m['faltan'] as List).map((e) => e.toString()).toList() : const [],
       );
 
+  /// Estimación vacía mientras se calcula.
   static const pendiente = EstimacionEntrega(estimada: false);
 }
 
 /// Contadores del dashboard (public.resumen_dashboard). Se guarda el mapa
 /// completo porque cada rol recibe claves distintas.
 class ResumenDashboard {
+  /// Crea una instancia de [ResumenDashboard].
   const ResumenDashboard(this.datos);
+  /// Datos.
   final Map<String, dynamic> datos;
 
+  /// Valor entero de la [clave].
   int entero(String clave) => Json.entero(datos[clave]);
+  /// Valor numérico de la [clave], o `null`.
   double? numero(String clave) => Json.dblN(datos[clave]);
+  /// Fecha de la [clave], o `null`.
   DateTime? fecha(String clave) => Json.fecha(datos[clave]);
 }
 
 /// Ajustes generales del negocio: capacidad diaria, tamaño máximo de archivos, datos bancarios.
 class ConfiguracionSistema {
+  /// Crea una instancia de [ConfiguracionSistema].
   const ConfiguracionSistema({
     this.horasPorDia,
     this.diasLaborales = const [],
@@ -148,8 +181,11 @@ class ConfiguracionSistema {
     this.datosTransferencia = const DatosTransferencia(),
   });
 
+  /// Horas por día.
   final double? horasPorDia;
+  /// Días de laborales.
   final List<int> diasLaborales;
+  /// Tamaño máximo mb.
   final double tamanoMaxMb;
 
   /// extensión → MIME
@@ -158,6 +194,7 @@ class ConfiguracionSistema {
   /// Cuenta para pagos por transferencia SPEI.
   final DatosTransferencia datosTransferencia;
 
+  /// Tipos por defecto.
   static const Map<String, String> tiposPorDefecto = {
     'jpg': 'image/jpeg',
     'jpeg': 'image/jpeg',
@@ -166,6 +203,7 @@ class ConfiguracionSistema {
     'pdf': 'application/pdf',
   };
 
+  /// Crea una instancia de [ConfiguracionSistema] a partir de filas.
   factory ConfiguracionSistema.desdeFilas(List<Map<String, dynamic>> filas) {
     double? horas;
     var dias = <int>[];

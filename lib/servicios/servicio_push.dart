@@ -18,7 +18,16 @@ Future<void> manejadorPushSegundoPlano(RemoteMessage mensaje) async {
 }
 
 /// Estado del permiso de notificaciones en el teléfono.
-enum EstadoPermisoPush { concedido, denegado, sinDecidir, noDisponible }
+enum EstadoPermisoPush {
+  /// La persona permitió las notificaciones.
+  concedido,
+  /// La persona rechazó las notificaciones.
+  denegado,
+  /// Todavía no se ha pedido el permiso.
+  sinDecidir,
+  /// El dispositivo no admite notificaciones push.
+  noDisponible,
+}
 
 /// Notificaciones push con Firebase Cloud Messaging.
 ///
@@ -31,11 +40,13 @@ enum EstadoPermisoPush { concedido, denegado, sinDecidir, noDisponible }
 /// Si Firebase no está configurado (falta google-services.json) la app sigue
 /// funcionando: las notificaciones internas y en tiempo real no dependen de FCM.
 class ServicioPush {
+  /// Crea una instancia de [ServicioPush].
   ServicioPush(this._repo);
 
   final NotificacionesRepositorio _repo;
   final FlutterLocalNotificationsPlugin _local = FlutterLocalNotificationsPlugin();
 
+  /// Canal de notificaciones de Android para los avisos de pedidos.
   static const AndroidNotificationChannel canal = AndroidNotificationChannel(
     'lavaya_pedidos',
     'Pedidos y cotizaciones',
@@ -44,6 +55,7 @@ class ServicioPush {
   );
 
   bool _disponible = false;
+  /// Indica si está disponible.
   bool get disponible => _disponible;
 
   String? _token;
@@ -55,6 +67,7 @@ class ServicioPush {
   /// Notificación tocada antes de que el router estuviera listo.
   ({String ruta, String? id})? _pendiente;
 
+  /// Configura FCM y las notificaciones locales al abrir la app.
   Future<void> inicializar() async {
     if (kIsWeb) return;
     try {
@@ -111,12 +124,14 @@ class ServicioPush {
     }
   }
 
+  /// Estado actual del permiso de notificaciones en el teléfono.
   Future<EstadoPermisoPush> estadoPermiso() async {
     if (!_disponible) return EstadoPermisoPush.noDisponible;
     final s = await FirebaseMessaging.instance.getNotificationSettings();
     return _traducir(s.authorizationStatus);
   }
 
+  /// Pide permiso para mostrar notificaciones.
   Future<EstadoPermisoPush> solicitarPermiso() async {
     if (!_disponible) return EstadoPermisoPush.noDisponible;
     final s = await FirebaseMessaging.instance.requestPermission(alert: true, badge: true, sound: true);

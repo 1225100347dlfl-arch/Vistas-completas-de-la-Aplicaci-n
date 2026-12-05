@@ -11,9 +11,12 @@ import '../../core/tema/iconos.dart';
 /// Las etapas y su orden salen de las transiciones válidas del sistema;
 /// las fechas, del historial real de cambios.
 class LineaProgresoPedido extends StatelessWidget {
+  /// Crea una instancia de [LineaProgresoPedido].
   const LineaProgresoPedido({super.key, required this.pedido, required this.historial});
 
+  /// Pedido.
   final Pedido pedido;
+  /// Historial.
   final List<CambioHistorial> historial;
 
   DateTime? _fechaEtapa(EstadoPedido e) {
@@ -227,8 +230,11 @@ class _Aviso extends StatelessWidget {
 
 /// Barra de progreso compacta para tarjetas de lista.
 class MiniProgreso extends StatelessWidget {
+  /// Crea una instancia de [MiniProgreso].
   const MiniProgreso(this.estado, {super.key, this.aDomicilio = false});
+  /// Estado.
   final EstadoPedido estado;
+  /// Indica si está a domicilio.
   final bool aDomicilio;
 
   @override
@@ -256,5 +262,6 @@ class MiniProgreso extends StatelessWidget {
 
 /// Aviso común usado en varias pantallas.
 class AvisoCaja extends _Aviso {
+  /// Crea una instancia de [AvisoCaja].
   const AvisoCaja({required super.icono, required super.color, required super.fondo, required super.texto});
 }

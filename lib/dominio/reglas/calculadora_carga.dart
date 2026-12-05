@@ -8,6 +8,7 @@ library;
 
 /// Tipo de prenda de la calculadora de carga con su peso aproximado.
 class PrendaCalculadora {
+  /// Crea una instancia de [PrendaCalculadora].
   const PrendaCalculadora({
     required this.clave,
     required this.nombre,
@@ -15,7 +16,9 @@ class PrendaCalculadora {
     this.voluminosa = false,
   });
 
+  /// Clave.
   final String clave;
+  /// Nombre.
   final String nombre;
 
   /// Peso aproximado en seco de una pieza (o un par, en calcetines).
@@ -45,6 +48,7 @@ const kgPorCargaDomestica = 7.0;
 
 /// Resultado de la calculadora: kilos estimados y precio aproximado.
 class ResultadoCarga {
+  /// Crea una instancia de [ResultadoCarga].
   const ResultadoCarga({
     required this.kilos,
     required this.kilosExactos,
@@ -54,6 +58,7 @@ class ResultadoCarga {
 
   /// Kilos redondeados hacia arriba al medio kilo (así se cobra).
   final double kilos;
+  /// Kilos exactos.
   final double kilosExactos;
 
   /// Edredones y cobijas (se cotizan por pieza).
@@ -62,6 +67,7 @@ class ResultadoCarga {
   /// Total de prendas contadas.
   final int prendas;
 
+  /// Indica si está vacío.
   bool get vacio => prendas == 0;
 
   /// Equivale a cuántas cargas de una lavadora doméstica (con un decimal).

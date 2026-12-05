@@ -12,6 +12,7 @@ import '../../../core/tema/iconos.dart';
 /// Lista de cotizaciones. El cliente ve las suyas (RLS); el personal, todas.
 /// Se crean y responden desde el detalle del pedido.
 class CotizacionesPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [CotizacionesPantalla].
   const CotizacionesPantalla({super.key});
 
   @override

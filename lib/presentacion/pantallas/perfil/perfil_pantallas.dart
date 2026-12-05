@@ -26,6 +26,7 @@ final _permisoPushProvider = FutureProvider.autoDispose<EstadoPermisoPush>(
 
 /// Perfil de la persona usuaria: datos, tema, notificaciones, cambio de usuario y cierre de sesión.
 class PerfilPantalla extends ConsumerWidget {
+  /// Crea una instancia de [PerfilPantalla].
   const PerfilPantalla({super.key});
 
   @override
@@ -432,6 +433,7 @@ class _EditarPerfilState extends ConsumerState<_EditarPerfil> {
 // =====================================================================
 /// Direcciones guardadas del cliente.
 class DireccionesPantalla extends ConsumerWidget {
+  /// Crea una instancia de [DireccionesPantalla].
   const DireccionesPantalla({super.key});
 
   @override

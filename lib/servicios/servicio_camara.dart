@@ -6,20 +6,25 @@ import '../core/errores.dart';
 
 /// Foto lista para subir: bytes comprimidos y su extensión.
 class FotoTomada {
+  /// Crea una instancia de [FotoTomada].
   const FotoTomada(this.bytes, this.extension);
+  /// Bytes.
   final Uint8List bytes;
+  /// Extension.
   final String extension;
 }
 
 /// Toma fotos con la cámara o las elige de la galería. Las reduce a un
 /// tamaño razonable para que suban rápido aun con datos móviles.
 class ServicioCamara {
+  /// Crea una instancia de [ServicioCamara].
   const ServicioCamara();
 
   static const _maxLado = 1600.0;
   static const _calidad = 72;
   static const _maxBytes = 8 * 1024 * 1024; // límite del bucket
 
+  /// Toma una foto con la cámara (o la elige de la galería) ya reducida y comprimida.
   Future<FotoTomada?> tomar({bool desdeCamara = true}) async {
     final XFile? archivo;
     try {

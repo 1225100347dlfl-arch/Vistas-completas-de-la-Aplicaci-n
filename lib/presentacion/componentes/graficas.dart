@@ -4,8 +4,11 @@ import '../../core/tema/tema.dart';
 
 /// Valor con su etiqueta para las gráficas de barras.
 class DatoGrafica {
+  /// Crea una instancia de [DatoGrafica].
   const DatoGrafica(this.etiqueta, this.valor, {this.texto});
+  /// Texto que se muestra al usuario.
   final String etiqueta;
+  /// Valor que se guarda en la base de datos.
   final double valor;
 
   /// Texto a mostrar junto a la barra (por ejemplo "$1,200.00").
@@ -15,8 +18,11 @@ class DatoGrafica {
 /// Barras horizontales animadas. Sin dependencias externas: funcionan igual
 /// en modo claro y oscuro y son legibles por lectores de pantalla.
 class BarrasHorizontales extends StatelessWidget {
+  /// Crea una instancia de [BarrasHorizontales].
   const BarrasHorizontales({super.key, required this.datos, this.color});
+  /// Datos.
   final List<DatoGrafica> datos;
+  /// Color.
   final Color? color;
 
   @override
@@ -83,8 +89,11 @@ class BarrasHorizontales extends StatelessWidget {
 
 /// Columnas verticales (por ejemplo pedidos por día).
 class ColumnasVerticales extends StatelessWidget {
+  /// Crea una instancia de [ColumnasVerticales].
   const ColumnasVerticales({super.key, required this.datos, this.altura = 150});
+  /// Datos.
   final List<DatoGrafica> datos;
+  /// Altura.
   final double altura;
 
   @override

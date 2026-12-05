@@ -16,6 +16,7 @@ import '../../../core/tema/iconos.dart';
 
 /// Usuarios (administración): búsqueda y filtros por rol y estado.
 class UsuariosPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [UsuariosPantalla].
   const UsuariosPantalla({super.key});
 
   @override
@@ -139,7 +140,9 @@ class _UsuariosPantallaState extends ConsumerState<UsuariosPantalla> {
 /// (requiere service_role en el servidor); la edición, la RPC
 /// admin_actualizar_usuario. Nadie puede cambiar su propio rol o estado.
 class FormularioUsuarioPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [FormularioUsuarioPantalla].
   const FormularioUsuarioPantalla({super.key, this.usuarioId, this.nivelInicial});
+  /// Identificador de usuario.
   final String? usuarioId;
 
   /// Para altas desde "Repartidores": preselecciona un rol de ese nivel.
@@ -347,6 +350,7 @@ class _FormularioUsuarioPantallaState extends ConsumerState<FormularioUsuarioPan
 
 /// Personas que al registrarse pidieron ser repartidor o administrador.
 class SolicitudesRol extends ConsumerWidget {
+  /// Crea una instancia de [SolicitudesRol].
   const SolicitudesRol({super.key});
 
   @override

@@ -31,7 +31,9 @@ import 'evidencia_pantalla.dart';
 /// Mantiene la ubicación compartida en sincronía con los servicios en ruta.
 /// Vive en el AppShell del repartidor, así sigue activo al cambiar de pantalla.
 class SincronizadorRuta extends ConsumerStatefulWidget {
+  /// Crea una instancia de [SincronizadorRuta].
   const SincronizadorRuta({super.key, required this.child});
+  /// Child.
   final Widget child;
 
   @override
@@ -61,7 +63,9 @@ class _SincronizadorRutaState extends ConsumerState<SincronizadorRuta> {
 // =====================================================================
 /// Panel del repartidor: por recoger, por entregar, en ruta y entregados hoy.
 class DashboardRepartidor extends ConsumerStatefulWidget {
+  /// Crea una instancia de [DashboardRepartidor].
   const DashboardRepartidor({super.key, required this.perfil});
+  /// Perfil.
   final Perfil perfil;
 
   @override
@@ -650,7 +654,9 @@ class _Secciones extends StatelessWidget {
 
 /// Tarjeta de un servicio en la ruta del repartidor.
 class TarjetaServicioRuta extends StatelessWidget {
+  /// Crea una instancia de [TarjetaServicioRuta].
   const TarjetaServicioRuta({super.key, required this.servicio});
+  /// Servicio.
   final ServicioRuta servicio;
 
   @override
@@ -705,7 +711,9 @@ class _Linea extends StatelessWidget {
 // =====================================================================
 /// Pantalla de un servicio en ruta: dirección, cómo llegar, evidencia y cobro.
 class ServicioRutaPantalla extends ConsumerWidget {
+  /// Crea una instancia de [ServicioRutaPantalla].
   const ServicioRutaPantalla({super.key, required this.pedidoId});
+  /// Identificador de pedido.
   final String pedidoId;
 
   @override

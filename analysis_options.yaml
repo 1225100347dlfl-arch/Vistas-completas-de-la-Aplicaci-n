@@ -11,4 +11,6 @@ include: package:flutter_lints/flutter.yaml
 
 linter:
   rules:
+    # Todo lo público de lib/ debe tener comentario dartdoc (///).
+    public_member_api_docs: true
     prefer_single_quotes: true

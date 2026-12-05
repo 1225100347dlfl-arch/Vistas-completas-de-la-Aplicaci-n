@@ -3,6 +3,7 @@ import '../reglas/nivel_rol.dart';
 
 /// Rol de usuario (del sistema o personalizado) con su nivel de permisos.
 class Rol {
+  /// Crea una instancia de [Rol].
   const Rol({
     required this.id,
     required this.nombre,
@@ -14,19 +15,28 @@ class Rol {
     this.cantidadUsuarios,
   });
 
+  /// Identificador.
   final int id;
+  /// Nombre.
   final String nombre;
+  /// Descripción.
   final String? descripcion;
+  /// Nivel.
   final NivelRol nivel;
+  /// Indica si es sistema.
   final bool esSistema;
+  /// Indica si está activo.
   final bool activo;
+  /// Fecha de creación.
   final DateTime? fechaCreacion;
 
   /// Solo viene cuando se consulta con el conteo de perfiles.
   final int? cantidadUsuarios;
 
+  /// Indica si está se puede eliminar.
   bool get sePuedeEliminar => !esSistema && (cantidadUsuarios ?? 1) == 0;
 
+  /// Crea una instancia de [Rol] a partir de un mapa (fila de Supabase).
   factory Rol.desdeMapa(Map<String, dynamic> m) {
     final conteo = m['perfiles'];
     int? cantidad;
@@ -48,6 +58,7 @@ class Rol {
 
 /// Perfil de una persona usuaria: nombre, correo, teléfono, rol y si está activa.
 class Perfil {
+  /// Crea una instancia de [Perfil].
   const Perfil({
     required this.id,
     required this.nombre,
@@ -61,13 +72,21 @@ class Perfil {
     this.rolSolicitado,
   });
 
+  /// Identificador.
   final String id;
+  /// Nombre.
   final String nombre;
+  /// Apellidos.
   final String apellidos;
+  /// Correo.
   final String correo;
+  /// Teléfono.
   final String? telefono;
+  /// Rol.
   final Rol rol;
+  /// Indica si está activo.
   final bool activo;
+  /// Fecha de registro.
   final DateTime? fechaRegistro;
 
   /// Solo aplica a repartidores (estado operativo).
@@ -77,14 +96,18 @@ class Perfil {
   /// aprueba (repartidor o administrador). Mientras tanto es Cliente.
   final NivelRol? rolSolicitado;
 
+  /// Nivel.
   NivelRol get nivel => rol.nivel;
+  /// Indica si la persona tiene el permiso [p] (su cuenta y su rol deben estar activos).
   bool puede(Permiso p) => activo && rol.activo && nivel.puede(p);
 
+  /// Nombre completo.
   String get nombreCompleto {
     final t = '$nombre $apellidos'.trim();
     return t.isEmpty ? correo : t;
   }
 
+  /// Iniciales.
   String get iniciales {
     final partes = nombreCompleto.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (partes.isEmpty) return '?';
@@ -114,6 +137,7 @@ class Perfil {
 
 /// Solicitud para ser repartidor o administrador (public.solicitudes_rol()).
 class SolicitudRol {
+  /// Crea una instancia de [SolicitudRol].
   const SolicitudRol({
     required this.usuarioId,
     required this.nombre,
@@ -123,13 +147,20 @@ class SolicitudRol {
     this.fecha,
   });
 
+  /// Identificador de usuario.
   final String usuarioId;
+  /// Nombre.
   final String nombre;
+  /// Correo.
   final String correo;
+  /// Teléfono.
   final String? telefono;
+  /// Rol solicitado.
   final NivelRol rolSolicitado;
+  /// Fecha.
   final DateTime? fecha;
 
+  /// Crea una instancia de [SolicitudRol] a partir de un mapa (fila de Supabase).
   factory SolicitudRol.desdeMapa(Map<String, dynamic> m) => SolicitudRol(
         usuarioId: Json.texto(m['id']),
         nombre: Json.texto(m['nombre']),

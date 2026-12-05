@@ -7,10 +7,12 @@ import '../../core/tema/tema.dart';
 
 /// Texto que acompaña a cada número de estrellas.
 const etiquetasEstrellas = ['Toca una estrella', 'Muy malo', 'Malo', 'Regular', 'Bueno', '¡Excelente!'];
+/// Emojis estrellas.
 const emojisEstrellas = ['⭐', '😞', '😕', '😐', '🙂', '🤩'];
 
 /// Etiquetas rápidas que el cliente puede marcar según cómo le fue.
 const etiquetasPositivas = ['Puntual', 'Ropa impecable', 'Buen aroma', 'Bien doblada', 'Repartidor amable', 'Buen precio'];
+/// Etiquetas negativas.
 const etiquetasNegativas = ['Llegó tarde', 'Faltó una prenda', 'Quedaron manchas', 'Mal doblada', 'Mala atención', 'Muy caro'];
 
 /// Etiquetas rápidas sugeridas según las estrellas: positivas con 4 o 5, de mejora con 1 a 3.
@@ -39,6 +41,7 @@ String? componerComentario(Iterable<String> etiquetas, String texto) {
 /// Estrellas que se pueden tocar o arrastrar con el dedo para calificar.
 /// Cada estrella se rellena con animación y "rebota" al elegirla.
 class SelectorEstrellas extends StatefulWidget {
+  /// Crea una instancia de [SelectorEstrellas].
   const SelectorEstrellas({
     super.key,
     required this.valor,
@@ -47,9 +50,13 @@ class SelectorEstrellas extends StatefulWidget {
     this.habilitado = true,
   });
 
+  /// Valor que se guarda en la base de datos.
   final int valor;
+  /// Se llama al cambiar.
   final ValueChanged<int> alCambiar;
+  /// Tamaño.
   final double tamano;
+  /// Indica si está habilitado.
   final bool habilitado;
 
   @override
@@ -141,8 +148,11 @@ class _SelectorEstrellasState extends State<SelectorEstrellas> with SingleTicker
 /// Estrellas solo para mostrar. Acepta decimales (por ejemplo 4.3) y rellena
 /// la última estrella de forma parcial.
 class EstrellasFijas extends StatelessWidget {
+  /// Crea una instancia de [EstrellasFijas].
   const EstrellasFijas(this.valor, {super.key, this.tamano = 20});
+  /// Valor que se guarda en la base de datos.
   final double valor;
+  /// Tamaño.
   final double tamano;
 
   @override
@@ -170,9 +180,13 @@ class EstrellasFijas extends StatelessWidget {
 /// Dibuja una estrella redondeada. [relleno] va de 0 (vacía) a 1 (llena) y
 /// se rellena de izquierda a derecha.
 class PintorEstrella extends CustomPainter {
+  /// Crea una instancia de [PintorEstrella].
   const PintorEstrella({required this.relleno, required this.color, required this.vacio});
+  /// Relleno.
   final double relleno;
+  /// Color.
   final Color color;
+  /// Vacío.
   final Color vacio;
 
   static Path _ruta(Size s) {

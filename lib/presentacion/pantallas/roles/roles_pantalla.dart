@@ -12,6 +12,7 @@ import '../../../core/tema/iconos.dart';
 /// Roles (administración). Los roles del sistema no se borran ni se
 /// desactivan; un rol con usuarios asignados tampoco se puede borrar.
 class RolesPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [RolesPantalla].
   const RolesPantalla({super.key});
 
   @override

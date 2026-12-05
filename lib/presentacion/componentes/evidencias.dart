@@ -14,6 +14,7 @@ import 'componentes.dart';
 /// Recuadro para tomar o elegir una foto, con vista previa y opción de
 /// repetirla.
 class SelectorFoto extends StatelessWidget {
+  /// Crea una instancia de [SelectorFoto].
   const SelectorFoto({
     super.key,
     required this.foto,
@@ -24,11 +25,17 @@ class SelectorFoto extends StatelessWidget {
     this.permitirGaleria = true,
   });
 
+  /// Foto.
   final FotoTomada? foto;
+  /// Se llama al cambiar.
   final ValueChanged<FotoTomada> alCambiar;
+  /// Título.
   final String titulo;
+  /// Subtítulo.
   final String? subtitulo;
+  /// Alto.
   final double alto;
+  /// Indica si está permitir galería.
   final bool permitirGaleria;
 
   Future<void> _tomar(BuildContext context, {required bool camara}) async {
@@ -116,10 +123,15 @@ class SelectorFoto extends StatelessWidget {
 /// Muestra una foto del bucket privado (pide una URL temporal). Al tocarla
 /// se abre en pantalla completa con zoom.
 class FotoPrivada extends ConsumerWidget {
+  /// Crea una instancia de [FotoPrivada].
   const FotoPrivada(this.ruta, {super.key, this.alto = 160, this.ancho, this.radio = 14});
+  /// Ruta.
   final String ruta;
+  /// Alto.
   final double alto;
+  /// Ancho.
   final double? ancho;
+  /// Radio.
   final double radio;
 
   @override
@@ -189,7 +201,9 @@ class _FotoCompleta extends StatelessWidget {
 /// Evidencias de recolección y entrega de un pedido, para el cliente y el
 /// personal. No se muestra nada si todavía no hay evidencias.
 class TarjetaEvidencias extends ConsumerWidget {
+  /// Crea una instancia de [TarjetaEvidencias].
   const TarjetaEvidencias({super.key, required this.pedidoId});
+  /// Identificador de pedido.
   final String pedidoId;
 
   @override
@@ -270,8 +284,11 @@ class _FilaEvidencia extends StatelessWidget {
 
 /// Código de 4 dígitos que el cliente le dicta al repartidor al recibir.
 class TarjetaCodigoEntrega extends ConsumerWidget {
+  /// Crea una instancia de [TarjetaCodigoEntrega].
   const TarjetaCodigoEntrega({super.key, required this.pedidoId, required this.enCamino});
+  /// Identificador de pedido.
   final String pedidoId;
+  /// Indica si está en camino.
   final bool enCamino;
 
   @override

@@ -7,6 +7,7 @@ import '../reglas/nivel_rol.dart';
 /// Cambiar de cuenta NO cambia permisos: cada cuenta conserva el rol que le
 /// dio administración y la base de datos lo sigue validando con RLS.
 class CuentaGuardada {
+  /// Crea una instancia de [CuentaGuardada].
   const CuentaGuardada({
     required this.usuarioId,
     required this.nombre,
@@ -16,15 +17,21 @@ class CuentaGuardada {
     this.ultimoUso,
   });
 
+  /// Identificador de usuario.
   final String usuarioId;
+  /// Nombre.
   final String nombre;
+  /// Correo.
   final String correo;
+  /// Nivel.
   final NivelRol nivel;
 
   /// Nombre del rol tal como lo ve administración (puede ser personalizado).
   final String rol;
+  /// Último uso.
   final DateTime? ultimoUso;
 
+  /// Iniciales.
   String get iniciales {
     final partes = nombre.split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
     if (partes.isEmpty) return correo.isEmpty ? '?' : correo[0].toUpperCase();

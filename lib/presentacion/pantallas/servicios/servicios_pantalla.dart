@@ -14,6 +14,7 @@ import '../../../core/tema/iconos.dart';
 /// Catálogo de servicios (administración). Los servicios no se borran: se
 /// desactivan, y así dejan de aparecer al crear pedidos nuevos.
 class ServiciosPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [ServiciosPantalla].
   const ServiciosPantalla({super.key});
 
   @override

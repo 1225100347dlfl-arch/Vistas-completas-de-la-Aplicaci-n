@@ -2,13 +2,18 @@ import '../../core/formato.dart';
 
 /// Momento del reparto en que se toma la evidencia.
 enum TipoEvidencia {
+  /// Recolección.
   recoleccion('recoleccion', 'Recolección'),
+  /// Entrega.
   entrega('entrega', 'Entrega');
 
   const TipoEvidencia(this.valor, this.etiqueta);
+  /// Valor que se guarda en la base de datos.
   final String valor;
+  /// Texto que se muestra al usuario.
   final String etiqueta;
 
+  /// Convierte el texto guardado en la base de datos en un [TipoEvidencia].
   static TipoEvidencia desde(String? v) =>
       TipoEvidencia.values.firstWhere((e) => e.valor == v, orElse: () => TipoEvidencia.entrega);
 }
@@ -16,6 +21,7 @@ enum TipoEvidencia {
 /// Prueba de que el repartidor recogió o entregó un pedido: foto, quién
 /// recibió, número de prendas, nota y ubicación (public.evidencias_reparto).
 class EvidenciaReparto {
+  /// Crea una instancia de [EvidenciaReparto].
   const EvidenciaReparto({
     required this.pedidoId,
     required this.tipo,
@@ -30,20 +36,33 @@ class EvidenciaReparto {
     this.codigoVerificado = false,
   });
 
+  /// Identificador de pedido.
   final String pedidoId;
+  /// Tipo.
   final TipoEvidencia tipo;
+  /// Foto de ruta.
   final String fotoRuta;
+  /// Fecha.
   final DateTime fecha;
+  /// Recibio.
   final String? recibio;
+  /// Prendas.
   final int? prendas;
+  /// Nota.
   final String? nota;
+  /// Latitud.
   final double? latitud;
+  /// Longitud.
   final double? longitud;
+  /// Precisión m.
   final double? precisionM;
+  /// Indica si está código verificado.
   final bool codigoVerificado;
 
+  /// Indica si tiene ubicación.
   bool get tieneUbicacion => latitud != null && longitud != null;
 
+  /// Crea una instancia de [EvidenciaReparto] a partir de un mapa (fila de Supabase).
   factory EvidenciaReparto.desdeMapa(Map<String, dynamic> m) => EvidenciaReparto(
         pedidoId: Json.texto(m['pedido_id']),
         tipo: TipoEvidencia.desde(m['tipo'] as String?),

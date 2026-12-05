@@ -18,6 +18,7 @@ enum _Alcance { todos, mios, sinAsignar }
 
 /// Lista de pedidos con filtros por estado y fecha.
 class PedidosPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [PedidosPantalla].
   const PedidosPantalla({super.key});
 
   @override

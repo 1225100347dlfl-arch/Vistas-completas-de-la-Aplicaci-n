@@ -21,6 +21,7 @@ import '../../../core/tema/iconos.dart';
 
 /// Asistente de creación de pedidos en 4 pasos con validaciones contextuales.
 class CrearPedidoPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [CrearPedidoPantalla].
   const CrearPedidoPantalla({super.key, this.borradorId});
 
   /// Para continuar un borrador (o el creado al "repetir pedido").

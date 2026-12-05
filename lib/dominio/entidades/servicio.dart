@@ -2,6 +2,7 @@ import '../../core/formato.dart';
 
 /// Servicio del catálogo (por ejemplo, lavado y planchado) con precio de referencia y tiempo de producción.
 class Servicio {
+  /// Crea una instancia de [Servicio].
   const Servicio({
     required this.id,
     required this.nombre,
@@ -15,8 +16,11 @@ class Servicio {
     this.fechaActualizacion,
   });
 
+  /// Identificador.
   final String id;
+  /// Nombre.
   final String nombre;
+  /// Descripción.
   final String descripcion;
 
   /// kg, pieza, par, carga...
@@ -27,13 +31,19 @@ class Servicio {
 
   /// Datos del estimador de entrega. Si faltan, la fecha queda "pendiente".
   final double? horasBase;
+  /// Horas por unidad.
   final double? horasPorUnidad;
+  /// Indica si está activo.
   final bool activo;
+  /// Fecha de creación.
   final DateTime? fechaCreacion;
+  /// Fecha de actualización.
   final DateTime? fechaActualizacion;
 
+  /// Indica si tiene tiempo producción.
   bool get tieneTiempoProduccion => horasBase != null && horasPorUnidad != null;
 
+  /// Crea una instancia de [Servicio] a partir de un mapa (fila de Supabase).
   factory Servicio.desdeMapa(Map<String, dynamic> m) => Servicio(
         id: Json.texto(m['id']),
         nombre: Json.texto(m['nombre']),
@@ -47,6 +57,7 @@ class Servicio {
         fechaActualizacion: Json.fecha(m['fecha_actualizacion']),
       );
 
+  /// Convierte el objeto en un mapa para guardarlo en Supabase.
   Map<String, dynamic> aMapa() => {
         'nombre': nombre.trim(),
         'descripcion': descripcion.trim(),

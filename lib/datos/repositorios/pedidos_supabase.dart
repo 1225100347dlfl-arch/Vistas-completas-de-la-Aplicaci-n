@@ -10,6 +10,7 @@ import 'auth_y_perfiles_supabase.dart';
 
 /// Implementación de [PedidosRepositorio]: crear, listar, filtrar y cambiar el estado de los pedidos.
 class PedidosRepositorioSupabase implements PedidosRepositorio {
+  /// Crea una instancia de [PedidosRepositorioSupabase].
   PedidosRepositorioSupabase(this._db);
   final SupabaseClient _db;
 

@@ -27,7 +27,9 @@ import '../../../core/tema/iconos.dart';
 
 /// Detalle de un pedido: estado, seguimiento, pagos, evidencias, código de entrega y calificación.
 class DetallePedidoPantalla extends ConsumerWidget {
+  /// Crea una instancia de [DetallePedidoPantalla].
   const DetallePedidoPantalla({super.key, required this.pedidoId});
+  /// Identificador de pedido.
   final String pedidoId;
 
   @override

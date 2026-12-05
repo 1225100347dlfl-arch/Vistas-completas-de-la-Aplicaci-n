@@ -16,6 +16,7 @@ import '../../proveedores/sesion.dart';
 /// Calculadora de carga: el cliente cuenta sus prendas y ve cuántos kilos
 /// son aproximadamente y cuánto costaría con cada servicio por kilo.
 class CalculadoraPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [CalculadoraPantalla].
   const CalculadoraPantalla({super.key});
 
   @override

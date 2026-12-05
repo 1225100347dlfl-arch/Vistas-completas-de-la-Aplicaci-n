@@ -27,8 +27,11 @@ Future<bool> capturarEvidencia(BuildContext context, ServicioRuta servicio, Tipo
 /// El repartidor toma la foto de la ropa (al recoger) o de la entrega, y
 /// registra quién recibió, cuántas prendas y su ubicación.
 class CapturaEvidenciaPantalla extends ConsumerStatefulWidget {
+  /// Crea una instancia de [CapturaEvidenciaPantalla].
   const CapturaEvidenciaPantalla({super.key, required this.servicio, required this.tipo});
+  /// Servicio.
   final ServicioRuta servicio;
+  /// Tipo.
   final TipoEvidencia tipo;
 
   @override

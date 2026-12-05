@@ -7,6 +7,7 @@ import 'estados_pedido.dart';
 
 /// Comparación de pedidos de esta semana contra la anterior.
 class TendenciaSemanal {
+  /// Crea una instancia de [TendenciaSemanal].
   const TendenciaSemanal({required this.serie, required this.anterior});
 
   /// Pedidos por día, del más antiguo (hace 6 días) a hoy.
@@ -15,11 +16,13 @@ class TendenciaSemanal {
   /// Total de los 7 días previos.
   final int anterior;
 
+  /// Total de pedidos de la serie.
   int get total => serie.fold(0, (a, b) => a + b);
 
   /// Cambio porcentual contra la semana anterior; null si no hay con qué comparar.
   double? get cambio => anterior == 0 ? null : (total - anterior) / anterior * 100;
 
+  /// Valor más alto de la serie (para escalar la gráfica).
   int get maximo => serie.fold(0, (a, b) => a > b ? a : b);
 }
 

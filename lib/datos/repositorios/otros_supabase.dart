@@ -22,6 +22,7 @@ import 'auth_y_perfiles_supabase.dart';
 
 /// Implementación de [ServiciosRepositorio]: catálogo de servicios de lavandería.
 class ServiciosRepositorioSupabase implements ServiciosRepositorio {
+  /// Crea una instancia de [ServiciosRepositorioSupabase].
   ServiciosRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -45,6 +46,7 @@ class ServiciosRepositorioSupabase implements ServiciosRepositorio {
 
 /// Implementación de [DireccionesRepositorio]: direcciones guardadas del cliente con baja lógica.
 class DireccionesRepositorioSupabase implements DireccionesRepositorio {
+  /// Crea una instancia de [DireccionesRepositorioSupabase].
   DireccionesRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -83,6 +85,7 @@ class DireccionesRepositorioSupabase implements DireccionesRepositorio {
 
 /// Implementación de [CotizacionesRepositorio]: versiones de cotización y su aceptación o rechazo.
 class CotizacionesRepositorioSupabase implements CotizacionesRepositorio {
+  /// Crea una instancia de [CotizacionesRepositorioSupabase].
   CotizacionesRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -124,6 +127,7 @@ class CotizacionesRepositorioSupabase implements CotizacionesRepositorio {
 
 /// Implementación de [PagosRepositorio]: registro, aviso y confirmación de pagos mediante funciones SQL.
 class PagosRepositorioSupabase implements PagosRepositorio {
+  /// Crea una instancia de [PagosRepositorioSupabase].
   PagosRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -203,6 +207,7 @@ class PagosRepositorioSupabase implements PagosRepositorio {
 
 /// Implementación de [EvidenciasRepositorio]: fotos de recolección y entrega en un bucket privado con URLs firmadas.
 class EvidenciasRepositorioSupabase implements EvidenciasRepositorio {
+  /// Crea una instancia de [EvidenciasRepositorioSupabase].
   EvidenciasRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -276,6 +281,7 @@ class EvidenciasRepositorioSupabase implements EvidenciasRepositorio {
 
 /// Implementación de [ArchivosRepositorio]: archivos adjuntos a un pedido en Storage privado.
 class ArchivosRepositorioSupabase implements ArchivosRepositorio {
+  /// Crea una instancia de [ArchivosRepositorioSupabase].
   ArchivosRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -334,6 +340,7 @@ class ArchivosRepositorioSupabase implements ArchivosRepositorio {
 
 /// Implementación de [NotificacionesRepositorio]: avisos dentro de la app y dispositivos para push.
 class NotificacionesRepositorioSupabase implements NotificacionesRepositorio {
+  /// Crea una instancia de [NotificacionesRepositorioSupabase].
   NotificacionesRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -361,6 +368,7 @@ class NotificacionesRepositorioSupabase implements NotificacionesRepositorio {
 
 /// Implementación de [ReportesRepositorio]: resúmenes por periodo, estado, cliente, servicio y método de pago.
 class ReportesRepositorioSupabase implements ReportesRepositorio {
+  /// Crea una instancia de [ReportesRepositorioSupabase].
   ReportesRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -427,6 +435,7 @@ class ReportesRepositorioSupabase implements ReportesRepositorio {
 
 /// Implementación de [RepartoRepositorio]: ruta del repartidor, disponibilidad y ubicación en ruta.
 class RepartoRepositorioSupabase implements RepartoRepositorio {
+  /// Crea una instancia de [RepartoRepositorioSupabase].
   RepartoRepositorioSupabase(this._db);
   final SupabaseClient _db;
 
@@ -479,6 +488,7 @@ class RepartoRepositorioSupabase implements RepartoRepositorio {
 
 /// Realtime: escucha cambios en una tabla (respetando RLS) y emite un aviso.
 class TiempoRealSupabase implements TiempoReal {
+  /// Crea una instancia de [TiempoRealSupabase].
   TiempoRealSupabase(this._db);
   final SupabaseClient _db;
   int _contador = 0;

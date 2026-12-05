@@ -139,7 +139,9 @@ class _ErrorDeSeccion extends StatelessWidget {
 
 /// Pantalla que explica un error de configuración en lugar de fallar en silencio.
 class ErrorConfiguracionApp extends StatelessWidget {
+  /// Crea una instancia de [ErrorConfiguracionApp].
   const ErrorConfiguracionApp(this.mensaje, {super.key});
+  /// Mensaje.
   final String mensaje;
 
   @override
