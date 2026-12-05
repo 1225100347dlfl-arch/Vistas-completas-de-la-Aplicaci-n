@@ -12,6 +12,7 @@ import '../../dominio/repositorios/repositorios.dart';
 import '../../servicios/servicio_push.dart';
 import 'base.dart';
 
+/// Estados posibles de la sesión que el router usa para decidir la pantalla.
 enum EstadoSesion { iniciando, sinSesion, autenticado, recuperacion, inactivo, error }
 
 /// Estado global de la sesión. El router lo escucha para decidir a qué
@@ -222,6 +223,7 @@ class SesionControlador extends ChangeNotifier {
   }
 }
 
+/// Controlador de la sesión actual, compartido en toda la app.
 final sesionProvider = ChangeNotifierProvider<SesionControlador>((ref) {
   return SesionControlador(
     auth: ref.watch(authRepoProvider),
@@ -237,6 +239,7 @@ final perfilActualProvider = Provider<Perfil?>((ref) => ref.watch(sesionProvider
 // ---------------------------------------------------------------------
 // Modo claro / oscuro (se recuerda en el dispositivo)
 // ---------------------------------------------------------------------
+/// Guarda en el teléfono si la app usa modo claro, oscuro o el del sistema.
 class ModoTemaControlador extends Notifier<ThemeMode> {
   static const _clave = 'lavaya.modo_tema';
 
@@ -263,4 +266,5 @@ class ModoTemaControlador extends Notifier<ThemeMode> {
   }
 }
 
+/// Modo de tema elegido (claro, oscuro o sistema).
 final modoTemaProvider = NotifierProvider<ModoTemaControlador, ThemeMode>(ModoTemaControlador.new);

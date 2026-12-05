@@ -20,6 +20,7 @@ enum NivelRol {
   bool get esPersonal => this == administrador || this == empleado;
 }
 
+/// Acción que se puede permitir o negar según el nivel del rol.
 enum Permiso {
   crearPedido,
   verTodosLosPedidos,
@@ -81,6 +82,7 @@ const Map<NivelRol, Set<Permiso>> permisosPorNivel = {
   },
 };
 
+/// Permisos que tiene cada [NivelRol]. La base de datos repite estas reglas con RLS.
 extension PermisosNivel on NivelRol {
   bool puede(Permiso p) => permisosPorNivel[this]?.contains(p) ?? false;
 }

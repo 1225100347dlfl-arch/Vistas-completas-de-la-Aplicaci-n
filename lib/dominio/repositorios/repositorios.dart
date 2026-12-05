@@ -18,8 +18,10 @@ import '../reglas/nivel_rol.dart';
 /// Contratos de acceso a datos. La capa "datos" los implementa con Supabase;
 /// las pruebas los implementan con versiones en memoria.
 
+/// Eventos de autenticación que escucha [SesionControlador].
 enum EventoSesion { inicio, cierre, recuperacion, actualizado }
 
+/// Contrato de autenticación: iniciar sesión, registrarse, recuperar contraseña y cerrar sesión.
 abstract class AuthRepositorio {
   String? get usuarioId;
   Stream<EventoSesion> get eventos;
@@ -60,6 +62,7 @@ abstract class CuentasRepositorio {
   Future<void> cambiarA(String usuarioId);
 }
 
+/// Contrato para leer y editar perfiles de usuario.
 abstract class PerfilesRepositorio {
   Future<Perfil?> miPerfil();
   Future<List<Perfil>> listar({String? busqueda, int? rolId, bool? activos, NivelRol? nivel});
@@ -88,6 +91,7 @@ abstract class PerfilesRepositorio {
   Future<void> resolverSolicitud(String usuarioId, {required bool aprobar});
 }
 
+/// Contrato para administrar roles y sus permisos.
 abstract class RolesRepositorio {
   Future<List<Rol>> listar({bool conConteo = true});
   Future<void> crear({required String nombre, String? descripcion, required NivelRol nivel, bool activo = true});
@@ -95,17 +99,20 @@ abstract class RolesRepositorio {
   Future<void> eliminar(int id);
 }
 
+/// Contrato del catálogo de servicios.
 abstract class ServiciosRepositorio {
   Future<List<Servicio>> listar({bool soloActivos = false});
   Future<void> guardar(Servicio servicio, {String? id});
 }
 
+/// Contrato de las direcciones guardadas del cliente.
 abstract class DireccionesRepositorio {
   Future<List<Direccion>> mias();
   Future<Direccion> guardar(Direccion d, {String? id});
   Future<void> desactivar(String id);
 }
 
+/// Filtros de la lista de pedidos: estado, cliente, fechas y texto de búsqueda.
 class FiltroPedidos {
   const FiltroPedidos({
     this.estados,
@@ -155,6 +162,7 @@ class FiltroPedidos {
   }
 }
 
+/// Contrato de pedidos: crear, consultar, filtrar y cambiar estado.
 abstract class PedidosRepositorio {
   Future<List<Pedido>> listar(FiltroPedidos filtro);
   Future<Pedido> obtener(String id);
@@ -204,6 +212,7 @@ abstract class PedidosRepositorio {
   Future<EstimacionEntrega> estimarPedido(String id);
 }
 
+/// Contrato de cotizaciones de un pedido.
 abstract class CotizacionesRepositorio {
   Future<List<Cotizacion>> listar({EstadoCotizacion? estado});
   Future<List<Cotizacion>> dePedido(String pedidoId);
@@ -264,6 +273,7 @@ abstract class EvidenciasRepositorio {
   Future<String?> codigoEntrega(String pedidoId);
 }
 
+/// Contrato para subir, listar y descargar archivos de un pedido.
 abstract class ArchivosRepositorio {
   Future<List<ArchivoPedido>> dePedido(String pedidoId);
   Future<ArchivoPedido> subir({
@@ -276,6 +286,7 @@ abstract class ArchivosRepositorio {
   Future<void> eliminar(ArchivoPedido archivo);
 }
 
+/// Contrato de notificaciones dentro de la app y registro de dispositivos para push.
 abstract class NotificacionesRepositorio {
   /// Lista en tiempo real de las notificaciones del usuario (más recientes primero).
   Stream<List<Notificacion>> observar(String usuarioId);
@@ -284,6 +295,7 @@ abstract class NotificacionesRepositorio {
   Future<void> desactivarDispositivo(String token);
 }
 
+/// Filtros de un reporte: periodo, estado, cliente, servicio y método de pago.
 class FiltroReporte {
   const FiltroReporte({required this.desde, required this.hasta, this.estado, this.clienteId, this.servicioId});
   final DateTime desde;
@@ -293,6 +305,7 @@ class FiltroReporte {
   final String? servicioId;
 }
 
+/// Contrato para obtener los reportes del negocio.
 abstract class ReportesRepositorio {
   Future<ResumenDashboard> resumenDashboard();
   Future<Map<String, dynamic>> reporte(FiltroReporte filtro);

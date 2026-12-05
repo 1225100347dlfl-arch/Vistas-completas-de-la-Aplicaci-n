@@ -21,6 +21,7 @@ Future<T> intentar<T>(Future<T> Function() operacion) async {
 /// Quita caracteres que romperían un filtro "or" de PostgREST.
 String limpiarBusqueda(String texto) => texto.replaceAll(RegExp(r'[,()*%\\]'), ' ').trim();
 
+/// Implementación de [AuthRepositorio] con Supabase Auth: inicio de sesión, registro, recuperación y cierre.
 class AuthRepositorioSupabase implements AuthRepositorio {
   AuthRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -86,6 +87,7 @@ class AuthRepositorioSupabase implements AuthRepositorio {
   Future<void> cerrarSesion() => intentar(() => _db.auth.signOut());
 }
 
+/// Implementación de [PerfilesRepositorio] sobre la tabla `perfiles` (protegida con RLS).
 class PerfilesRepositorioSupabase implements PerfilesRepositorio {
   PerfilesRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -199,6 +201,7 @@ class PerfilesRepositorioSupabase implements PerfilesRepositorio {
       () => _db.rpc('resolver_solicitud_rol', params: {'p_usuario': usuarioId, 'p_aprobar': aprobar}));
 }
 
+/// Implementación de [RolesRepositorio] sobre la tabla `roles` y sus permisos.
 class RolesRepositorioSupabase implements RolesRepositorio {
   RolesRepositorioSupabase(this._db);
   final SupabaseClient _db;

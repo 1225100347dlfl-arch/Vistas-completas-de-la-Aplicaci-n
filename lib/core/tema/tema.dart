@@ -22,6 +22,7 @@ class PaletaLava {
 }
 
 @immutable
+/// Colores con significado (éxito, atención, peligro, información, neutro) para el modo claro y el oscuro.
 class ColoresSemanticos extends ThemeExtension<ColoresSemanticos> {
   const ColoresSemanticos({
     required this.exito,
@@ -105,6 +106,7 @@ class ColoresSemanticos extends ThemeExtension<ColoresSemanticos> {
   }
 }
 
+/// Atajos para leer el tema desde el [BuildContext]: `context.colores`, `context.textos`, `context.esOscuro`.
 extension ContextoTema on BuildContext {
   ThemeData get tema => Theme.of(this);
   ColorScheme get esquema => Theme.of(this).colorScheme;
@@ -117,6 +119,7 @@ extension ContextoTema on BuildContext {
   bool get esPantallaAmplia => MediaQuery.sizeOf(this).width >= 840;
 }
 
+/// Temas Material 3 de LavaYa (claro y oscuro) y medidas comunes como el radio de las tarjetas.
 class TemaLava {
   const TemaLava._();
 

@@ -22,6 +22,7 @@ abstract class FuenteUbicacion {
   Stream<PosicionGps> flujo({int metros = 25});
 }
 
+/// Fuente de ubicación real con el GPS del teléfono (paquete geolocator).
 class FuenteUbicacionGps implements FuenteUbicacion {
   const FuenteUbicacionGps();
 

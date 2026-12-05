@@ -110,6 +110,7 @@ class _MarcoAuth extends StatelessWidget {
   }
 }
 
+/// Campo de contraseña con botón para mostrar u ocultar el texto.
 class CampoContrasena extends StatefulWidget {
   const CampoContrasena({
     super.key,
@@ -188,6 +189,7 @@ class _MensajeError extends StatelessWidget {
 // =====================================================================
 // INICIO DE SESIÓN
 // =====================================================================
+/// Pantalla de inicio de sesión, con accesos rápidos a las cuentas guardadas en el teléfono.
 class LoginPantalla extends ConsumerStatefulWidget {
   const LoginPantalla({super.key});
 
@@ -267,6 +269,7 @@ class _LoginPantallaState extends ConsumerState<LoginPantalla> {
 // =====================================================================
 // REGISTRO (siempre crea una cuenta de Cliente)
 // =====================================================================
+/// Pantalla de registro. Siempre crea una cuenta de cliente.
 class RegistroPantalla extends ConsumerStatefulWidget {
   const RegistroPantalla({super.key});
 
@@ -513,6 +516,7 @@ class AvisoPrivacidadPantalla extends StatelessWidget {
 // =====================================================================
 // RECUPERAR CONTRASEÑA
 // =====================================================================
+/// Pantalla para pedir el enlace de recuperación de contraseña.
 class RecuperarPantalla extends ConsumerStatefulWidget {
   const RecuperarPantalla({super.key});
 
@@ -645,6 +649,7 @@ class _NuevaContrasenaPantallaState extends ConsumerState<NuevaContrasenaPantall
   }
 }
 
+/// Pantalla que se muestra cuando la cuenta o su rol están desactivados.
 class CuentaInactivaPantalla extends ConsumerWidget {
   const CuentaInactivaPantalla({super.key});
 

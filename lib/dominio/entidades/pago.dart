@@ -49,6 +49,7 @@ class MetodoPago {
       };
 }
 
+/// Estado de un pago: informado por el cliente, confirmado por el personal o rechazado.
 enum EstadoPago {
   pendiente('pendiente', 'Por verificar'),
   confirmado('confirmado', 'Confirmado'),
@@ -64,6 +65,7 @@ enum EstadoPago {
       EstadoPago.values.firstWhere((e) => e.valor == v, orElse: () => EstadoPago.pendiente);
 }
 
+/// Pago de un pedido con su método, monto, referencia, comprobante y estado.
 class Pago {
   const Pago({
     required this.id,
@@ -135,6 +137,7 @@ enum EstadoCobro {
       pagos.where((p) => p.estado == EstadoPago.confirmado).fold(0.0, (a, p) => a + p.monto);
 }
 
+/// Datos bancarios del negocio que el cliente copia para pagar por transferencia SPEI.
 class DatosTransferencia {
   const DatosTransferencia({this.banco = '', this.clabe = '', this.titular = ''});
   final String banco;

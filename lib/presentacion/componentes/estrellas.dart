@@ -13,10 +13,19 @@ const emojisEstrellas = ['⭐', '😞', '😕', '😐', '🙂', '🤩'];
 const etiquetasPositivas = ['Puntual', 'Ropa impecable', 'Buen aroma', 'Bien doblada', 'Repartidor amable', 'Buen precio'];
 const etiquetasNegativas = ['Llegó tarde', 'Faltó una prenda', 'Quedaron manchas', 'Mal doblada', 'Mala atención', 'Muy caro'];
 
+/// Etiquetas rápidas sugeridas según las estrellas: positivas con 4 o 5, de mejora con 1 a 3.
 List<String> etiquetasPara(int estrellas) => estrellas >= 4 ? etiquetasPositivas : etiquetasNegativas;
 
-/// Une las etiquetas elegidas y el comentario escrito en un solo texto de
-/// máximo 500 caracteres (lo que permite la base de datos).
+/// Une las [etiquetas] elegidas y el [texto] escrito en un solo comentario de
+/// máximo 500 caracteres (lo que permite la base de datos). Devuelve `null`
+/// si no hay nada que guardar.
+///
+/// ```dart
+/// componerComentario(['Puntual', 'Ropa impecable'], 'Muy amables');
+/// // 'Puntual · Ropa impecable\nMuy amables'
+///
+/// componerComentario([], '   '); // null
+/// ```
 String? componerComentario(Iterable<String> etiquetas, String texto) {
   final partes = <String>[
     if (etiquetas.isNotEmpty) etiquetas.join(' · '),

@@ -5,6 +5,7 @@ library;
 
 import 'estados_pedido.dart';
 
+/// Comparación de pedidos de esta semana contra la anterior.
 class TendenciaSemanal {
   const TendenciaSemanal({required this.serie, required this.anterior});
 
@@ -39,6 +40,7 @@ Map<DateTime, int> porDiaDesdeReporte(Object? crudo) {
   return r;
 }
 
+/// Calcula la [TendenciaSemanal] a partir de los pedidos por día.
 TendenciaSemanal tendenciaSemanal(Map<DateTime, int> porDia, DateTime hoy) {
   final h = _dia(hoy);
   int en(int haceDias) => porDia[h.subtract(Duration(days: haceDias))] ?? 0;

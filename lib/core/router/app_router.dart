@@ -62,7 +62,15 @@ String? _rutaEquivalente(NivelRol? nivel, String ubicacion) {
   return m == null ? null : '/reparto/${m.group(1)}';
 }
 
-/// Decide a dónde ir según el estado de la sesión. Función pura (se prueba sola).
+/// Decide a dónde ir según el [estado] de la sesión, el [nivel] del rol y la
+/// [ubicacion] actual. Devuelve `null` si puede quedarse donde está. Es una
+/// función pura, así que se prueba sin levantar la app.
+///
+/// ```dart
+/// redirigir(EstadoSesion.sinSesion, null, '/pedidos');              // '/login'
+/// redirigir(EstadoSesion.autenticado, NivelRol.cliente, '/login');  // '/inicio'
+/// redirigir(EstadoSesion.autenticado, NivelRol.cliente, '/usuarios'); // '/inicio'
+/// ```
 String? redirigir(EstadoSesion estado, NivelRol? nivel, String ubicacion, {bool bienvenidaPendiente = false}) {
   switch (estado) {
     case EstadoSesion.iniciando:
@@ -87,6 +95,7 @@ String? redirigir(EstadoSesion estado, NivelRol? nivel, String ubicacion, {bool 
 
 final navegadorRaizKey = GlobalKey<NavigatorState>();
 
+/// Router de la app (GoRouter). Redirige según el estado de la sesión y el rol del usuario.
 final routerProvider = Provider<GoRouter>((ref) {
   final sesion = ref.read(sesionProvider);
   final router = GoRouter(

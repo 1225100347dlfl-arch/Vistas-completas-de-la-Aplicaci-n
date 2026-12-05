@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/tema/tema.dart';
 
+/// Valor con su etiqueta para las gráficas de barras.
 class DatoGrafica {
   const DatoGrafica(this.etiqueta, this.valor, {this.texto});
   final String etiqueta;

@@ -17,6 +17,7 @@ Future<void> manejadorPushSegundoPlano(RemoteMessage mensaje) async {
   await Firebase.initializeApp();
 }
 
+/// Estado del permiso de notificaciones en el teléfono.
 enum EstadoPermisoPush { concedido, denegado, sinDecidir, noDisponible }
 
 /// Notificaciones push con Firebase Cloud Messaging.

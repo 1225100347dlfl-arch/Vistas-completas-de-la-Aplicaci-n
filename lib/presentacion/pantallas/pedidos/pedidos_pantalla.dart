@@ -16,6 +16,7 @@ import '../../../core/tema/iconos.dart';
 
 enum _Alcance { todos, mios, sinAsignar }
 
+/// Lista de pedidos con filtros por estado y fecha.
 class PedidosPantalla extends ConsumerStatefulWidget {
   const PedidosPantalla({super.key});
 

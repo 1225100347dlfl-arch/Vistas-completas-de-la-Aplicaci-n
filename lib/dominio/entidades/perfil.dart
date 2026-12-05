@@ -1,6 +1,7 @@
 import '../../core/formato.dart';
 import '../reglas/nivel_rol.dart';
 
+/// Rol de usuario (del sistema o personalizado) con su nivel de permisos.
 class Rol {
   const Rol({
     required this.id,
@@ -45,6 +46,7 @@ class Rol {
   }
 }
 
+/// Perfil de una persona usuaria: nombre, correo, teléfono, rol y si está activa.
 class Perfil {
   const Perfil({
     required this.id,

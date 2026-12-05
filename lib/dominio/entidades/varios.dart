@@ -1,6 +1,7 @@
 import '../../core/formato.dart';
 import 'pago.dart';
 
+/// Aviso dentro de la app para una persona usuaria, ligado opcionalmente a un pedido.
 class Notificacion {
   const Notificacion({
     required this.id,
@@ -63,6 +64,7 @@ class Notificacion {
       );
 }
 
+/// Evento del centro de actividad (pedido creado, pago confirmado, cambio de estado…).
 class Actividad {
   const Actividad({
     required this.id,
@@ -136,6 +138,7 @@ class ResumenDashboard {
   DateTime? fecha(String clave) => Json.fecha(datos[clave]);
 }
 
+/// Ajustes generales del negocio: capacidad diaria, tamaño máximo de archivos, datos bancarios.
 class ConfiguracionSistema {
   const ConfiguracionSistema({
     this.horasPorDia,

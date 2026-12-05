@@ -35,8 +35,10 @@ class PedidoAgenda {
       );
 }
 
+/// Qué tan ocupado está un día de la agenda frente a la capacidad de la lavandería.
 enum NivelCarga { libre, normal, alta, excedida, desconocida }
 
+/// Un día de la agenda de entregas con su carga estimada y los pedidos que vencen.
 class DiaAgenda {
   const DiaAgenda({required this.fecha, required this.horas, required this.pedidos, this.horasSinDato = 0});
   final DateTime fecha;
@@ -64,6 +66,7 @@ class DiaAgenda {
       );
 }
 
+/// Agenda de entregas de los próximos días para el personal.
 class Agenda {
   const Agenda({required this.dias, this.capacidadDiaria});
   final double? capacidadDiaria;
@@ -75,6 +78,7 @@ class Agenda {
       );
 }
 
+/// Comentario que dejó un cliente al calificar un pedido.
 class ComentarioCliente {
   const ComentarioCliente({required this.numero, required this.cliente, required this.estrellas, required this.comentario, required this.fecha});
   final int numero;
@@ -84,6 +88,7 @@ class ComentarioCliente {
   final DateTime fecha;
 }
 
+/// Resumen de satisfacción: promedio de estrellas, distribución y comentarios recientes.
 class Satisfaccion {
   const Satisfaccion({
     required this.total,

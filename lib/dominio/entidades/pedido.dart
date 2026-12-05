@@ -2,6 +2,7 @@ import '../../core/formato.dart';
 import '../reglas/estados_pedido.dart';
 import 'pago.dart';
 
+/// Pedido de lavandería: cliente, servicios, estado, fechas, precios estimado y final, repartidor y pagos.
 class Pedido {
   const Pedido({
     required this.id,
@@ -162,6 +163,7 @@ class Pedido {
   }
 }
 
+/// Renglón de un pedido: servicio, cantidad, tamaño, material, acabado y especificaciones.
 class DetallePedido {
   const DetallePedido({
     required this.id,
@@ -215,6 +217,7 @@ class DetallePedido {
   }
 }
 
+/// Archivo adjunto a un pedido (foto o documento) guardado en Storage privado.
 class ArchivoPedido {
   const ArchivoPedido({
     required this.id,
@@ -250,6 +253,7 @@ class ArchivoPedido {
       );
 }
 
+/// Cambio registrado en el historial de un pedido: quién lo hizo, cuándo y de qué estado a cuál.
 class CambioHistorial {
   const CambioHistorial({
     required this.id,
@@ -280,6 +284,7 @@ class CambioHistorial {
   }
 }
 
+/// Comentario interno o del cliente dentro de un pedido.
 class ComentarioPedido {
   const ComentarioPedido({
     required this.id,
@@ -310,6 +315,7 @@ class ComentarioPedido {
   }
 }
 
+/// Calificación de un pedido entregado: estrellas de 1 a 5 y comentario opcional.
 class Calificacion {
   const Calificacion({required this.estrellas, required this.fecha, this.comentario});
 

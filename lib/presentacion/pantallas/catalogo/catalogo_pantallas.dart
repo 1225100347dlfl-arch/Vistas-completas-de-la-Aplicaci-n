@@ -20,6 +20,7 @@ import '../../../core/tema/iconos.dart';
 // =====================================================================
 // Catálogo de tipos de servicio (consulta para cualquier usuario)
 // =====================================================================
+/// Catálogo de servicios con precios estimados para el cliente.
 class CatalogoPantalla extends ConsumerWidget {
   const CatalogoPantalla({super.key});
 
@@ -114,6 +115,7 @@ class _TarjetaServicio extends StatelessWidget {
 // =====================================================================
 // Repartidores (personal): estado operativo, alta y disponibilidad
 // =====================================================================
+/// Lista de repartidores con su estado operativo (administración).
 class RepartidoresPantalla extends ConsumerWidget {
   const RepartidoresPantalla({super.key});
 
@@ -266,6 +268,7 @@ class _Dato extends StatelessWidget {
 // =====================================================================
 // Calificaciones (personal)
 // =====================================================================
+/// Calificaciones de los clientes con promedio y comentarios (personal).
 class CalificacionesPantalla extends ConsumerWidget {
   const CalificacionesPantalla({super.key});
 
@@ -341,6 +344,7 @@ class CalificacionesPantalla extends ConsumerWidget {
   }
 }
 
+/// Fila de estrellas de solo lectura para mostrar una calificación.
 class Estrellas extends StatelessWidget {
   const Estrellas(this.valor, {super.key, this.tamano = 20});
   final int valor;

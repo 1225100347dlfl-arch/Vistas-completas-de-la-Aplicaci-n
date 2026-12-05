@@ -10,6 +10,7 @@ import '../../core/tema/iconos.dart';
 // ---------------------------------------------------------------------
 // Tarjeta base
 // ---------------------------------------------------------------------
+/// Tarjeta base de LavaYa con bordes redondeados y animación al tocar.
 class Tarjeta extends StatefulWidget {
   const Tarjeta({super.key, required this.child, this.padding = const EdgeInsets.all(18), this.onTap, this.color});
 
@@ -118,6 +119,7 @@ class _AparecerEscalonadoState extends State<AparecerEscalonado> with SingleTick
   }
 }
 
+/// Título de una sección con acción opcional a la derecha.
 class TituloSeccion extends StatelessWidget {
   const TituloSeccion(this.texto, {super.key, this.accion, this.alAccion, this.icono});
   final String texto;
@@ -140,6 +142,7 @@ class TituloSeccion extends StatelessWidget {
   }
 }
 
+/// Ícono dentro de un círculo de color suave.
 class IconoBurbuja extends StatelessWidget {
   const IconoBurbuja(this.icono, {super.key, this.color, this.fondo, this.tamano = 44});
   final IconData icono;
@@ -159,6 +162,7 @@ class IconoBurbuja extends StatelessWidget {
   }
 }
 
+/// Etiqueta pequeña redondeada con texto e ícono opcional.
 class Pildora extends StatelessWidget {
   const Pildora(this.texto, {super.key, required this.color, required this.fondo, this.icono});
   final String texto;
@@ -199,6 +203,7 @@ class Pildora extends StatelessWidget {
   };
 }
 
+/// Chip con el color y nombre del estado de un pedido.
 class ChipEstado extends StatelessWidget {
   const ChipEstado(this.estado, {super.key});
   final EstadoPedido estado;
@@ -213,6 +218,7 @@ class ChipEstado extends StatelessWidget {
   }
 }
 
+/// Chip con la prioridad de un pedido.
 class ChipPrioridad extends StatelessWidget {
   const ChipPrioridad(this.prioridad, {super.key, this.mostrarNormal = false});
   final Prioridad prioridad;
@@ -232,6 +238,7 @@ class ChipPrioridad extends StatelessWidget {
   }
 }
 
+/// Chip con el estado de una cotización.
 class ChipCotizacion extends StatelessWidget {
   const ChipCotizacion(this.estado, {super.key});
   final EstadoCotizacion estado;
@@ -252,6 +259,7 @@ class ChipCotizacion extends StatelessWidget {
 // ---------------------------------------------------------------------
 // Carga, vacío y error
 // ---------------------------------------------------------------------
+/// Indicador de carga centrado.
 class VistaCargando extends StatelessWidget {
   const VistaCargando({super.key, this.mensaje});
   final String? mensaje;
@@ -461,6 +469,7 @@ class VistaVacia extends StatelessWidget {
   }
 }
 
+/// Mensaje de error con botón para reintentar.
 class VistaError extends StatelessWidget {
   const VistaError({super.key, required this.error, this.alReintentar});
   final Object error;
@@ -503,6 +512,7 @@ class VistaAsync<T> extends StatelessWidget {
 // ---------------------------------------------------------------------
 // Botón que muestra progreso y evita envíos duplicados
 // ---------------------------------------------------------------------
+/// Botón principal que se deshabilita mientras su acción asíncrona está en curso (evita envíos dobles).
 class BotonAccion extends StatefulWidget {
   const BotonAccion({
     super.key,
@@ -527,6 +537,7 @@ class BotonAccion extends StatefulWidget {
   State<BotonAccion> createState() => _BotonAccionState();
 }
 
+/// Estilos disponibles para [BotonAccion].
 enum EstiloBoton { relleno, tonal, contorno, texto }
 
 class _BotonAccionState extends State<BotonAccion> {
@@ -573,6 +584,7 @@ class _BotonAccionState extends State<BotonAccion> {
 // ---------------------------------------------------------------------
 // Mensajes y confirmaciones
 // ---------------------------------------------------------------------
+/// Muestra un aviso verde de éxito en la parte inferior.
 void mostrarExito(BuildContext context, String mensaje) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
@@ -585,6 +597,7 @@ void mostrarExito(BuildContext context, String mensaje) {
     ));
 }
 
+/// Muestra un aviso rojo con el error traducido a un mensaje comprensible.
 void mostrarError(BuildContext context, Object error) {
   final e = traducirError(error);
   ScaffoldMessenger.of(context)
@@ -611,6 +624,7 @@ Future<bool> ejecutarConAviso(BuildContext context, Future<void> Function() acci
   }
 }
 
+/// Pide confirmación con un diálogo. Devuelve `true` si la persona acepta.
 Future<bool> confirmar(
   BuildContext context, {
   required String titulo,
@@ -683,6 +697,7 @@ Future<String?> pedirTexto(
 // ---------------------------------------------------------------------
 // Otros
 // ---------------------------------------------------------------------
+/// Círculo con las iniciales de una persona.
 class Avatar extends StatelessWidget {
   const Avatar(this.iniciales, {super.key, this.radio = 22});
   final String iniciales;
@@ -701,6 +716,7 @@ class Avatar extends StatelessWidget {
   }
 }
 
+/// Tarjeta con un número destacado, su etiqueta e ícono (para los paneles).
 class TarjetaDato extends StatelessWidget {
   const TarjetaDato({
     super.key,
@@ -776,6 +792,7 @@ class CuadriculaDatos extends StatelessWidget {
   }
 }
 
+/// Campo de texto para buscar en listas.
 class CampoBusqueda extends StatelessWidget {
   const CampoBusqueda({super.key, required this.alCambiar, this.pista = 'Buscar'});
   final ValueChanged<String> alCambiar;

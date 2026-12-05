@@ -59,6 +59,7 @@ class _SincronizadorRutaState extends ConsumerState<SincronizadorRuta> {
 // =====================================================================
 // Panel del repartidor
 // =====================================================================
+/// Panel del repartidor: por recoger, por entregar, en ruta y entregados hoy.
 class DashboardRepartidor extends ConsumerStatefulWidget {
   const DashboardRepartidor({super.key, required this.perfil});
   final Perfil perfil;
@@ -647,6 +648,7 @@ class _Secciones extends StatelessWidget {
   }
 }
 
+/// Tarjeta de un servicio en la ruta del repartidor.
 class TarjetaServicioRuta extends StatelessWidget {
   const TarjetaServicioRuta({super.key, required this.servicio});
   final ServicioRuta servicio;
@@ -701,6 +703,7 @@ class _Linea extends StatelessWidget {
 // =====================================================================
 // Detalle de un servicio (repartidor)
 // =====================================================================
+/// Pantalla de un servicio en ruta: dirección, cómo llegar, evidencia y cobro.
 class ServicioRutaPantalla extends ConsumerWidget {
   const ServicioRutaPantalla({super.key, required this.pedidoId});
   final String pedidoId;

@@ -24,6 +24,7 @@ final _permisoPushProvider = FutureProvider.autoDispose<EstadoPermisoPush>(
   (ref) => ref.watch(servicioPushProvider).estadoPermiso(),
 );
 
+/// Perfil de la persona usuaria: datos, tema, notificaciones, cambio de usuario y cierre de sesión.
 class PerfilPantalla extends ConsumerWidget {
   const PerfilPantalla({super.key});
 
@@ -429,6 +430,7 @@ class _EditarPerfilState extends ConsumerState<_EditarPerfil> {
 // =====================================================================
 // DIRECCIONES
 // =====================================================================
+/// Direcciones guardadas del cliente.
 class DireccionesPantalla extends ConsumerWidget {
   const DireccionesPantalla({super.key});
 

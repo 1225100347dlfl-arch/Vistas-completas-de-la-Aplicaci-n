@@ -1,6 +1,7 @@
 import '../../core/formato.dart';
 import '../reglas/estados_pedido.dart';
 
+/// Cotización de un pedido: versión, líneas por servicio, total y estado (pendiente, aceptada o rechazada).
 class Cotizacion {
   const Cotizacion({
     required this.id,
@@ -53,6 +54,7 @@ class Cotizacion {
   }
 }
 
+/// Renglón de una cotización: servicio, cantidad, precio unitario e importe.
 class LineaCotizacion {
   const LineaCotizacion({required this.detalleId, required this.precioUnitario, required this.subtotal});
 

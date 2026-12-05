@@ -1,31 +1,76 @@
-# LavaYa 2.1 · Lavandería a domicilio
+# LavaYa · Lavandería a domicilio
 
-App móvil (Flutter) para una lavandería con recolección y entrega a domicilio: **clientes** solicitan la
-recolección, siguen al repartidor en el mapa y aceptan el precio final; **repartidores** atienden sus
-recolecciones y entregas compartiendo su ubicación solo mientras van en ruta; **empleados** revisan, cotizan y
-producen, y **administración** gestiona usuarios, repartidores, roles, servicios, prioridades y reportes. Backend real en **Supabase** (PostgreSQL, Auth, Storage, Realtime,
-Edge Functions) y notificaciones push con **Firebase Cloud Messaging**.
+[![Versión](https://img.shields.io/badge/versión-2.1.0-1B55A0)](https://github.com/1225100347dlfl-arch/Vistas-completas-de-la-Aplicaci-n/releases/latest)
+![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase)
+![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84?logo=android)
 
-> Instalación paso a paso: **[docs/INSTALACION.md](docs/INSTALACION.md)** ·
-> Estados y reglas: **[docs/ESTADOS_Y_REGLAS.md](docs/ESTADOS_Y_REGLAS.md)** ·
-> Publicación: **[docs/PUBLICACION.md](docs/PUBLICACION.md)** ·
-> Privacidad: **[docs/POLITICA_PRIVACIDAD.md](docs/POLITICA_PRIVACIDAD.md)**
+**LavaYa** es una aplicación móvil para una lavandería con recolección y entrega a domicilio en Dolores Hidalgo,
+Guanajuato. El cliente pide que pasen por su ropa, sigue al repartidor en el mapa, paga en efectivo o por
+transferencia y califica el servicio. Todo desde el teléfono, sin llamadas ni mensajes sueltos.
 
-## Descargar e instalar (Android)
+La app tiene tres tipos de usuario con pantallas distintas. El **cliente** solicita recolecciones y da seguimiento
+a sus pedidos. El **repartidor** atiende su ruta del día, comparte su ubicación solo mientras va en camino y toma
+una foto como evidencia al recoger y al entregar. La **administración** gestiona usuarios, repartidores, servicios,
+pagos y reportes. Las cuentas de repartidor y administrador solo las crea la administración.
+
+Está hecha con **Flutter** y un backend real en **Supabase** (PostgreSQL, Auth, Storage, Realtime y Edge Functions),
+con notificaciones push por **Firebase Cloud Messaging**. Las reglas importantes (quién ve qué pedido, cuándo puede
+avanzar un estado, cuándo un pago se da por confirmado) se validan también en la base de datos con RLS y funciones
+SQL, no solo en la interfaz.
+
+> **Descarga:** [Releases → LavaYa-2.1.0.apk](https://github.com/1225100347dlfl-arch/Vistas-completas-de-la-Aplicaci-n/releases/latest) ·
+> Instalación técnica: [docs/INSTALACION.md](docs/INSTALACION.md) ·
+> Estados y reglas: [docs/ESTADOS_Y_REGLAS.md](docs/ESTADOS_Y_REGLAS.md) ·
+> Privacidad: [docs/POLITICA_PRIVACIDAD.md](docs/POLITICA_PRIVACIDAD.md)
+
+## Características principales
+
+1. **Recolección y entrega a domicilio.** Un asistente de 4 pasos para pedir servicio con fecha, hora, dirección guardada y notas para el repartidor. Muestra el precio estimado y después el precio final, cuando se pesa la ropa.
+2. **Seguimiento en tiempo real.** Línea de tiempo del pedido y posición del repartidor en el mapa (OpenStreetMap), visible solo mientras el pedido va en ruta.
+3. **Evidencias de reparto.** Al recoger y al entregar, el repartidor toma una foto con ubicación, hora, número de prendas y quién recibió. Sin evidencia no puede cerrar el tramo. El cliente dicta un **código de entrega** de 4 dígitos.
+4. **Pagos claros.** Efectivo o tarjeta al entregar, con cálculo de cambio. Transferencia SPEI con datos para copiar y comprobante adjunto. Un pago solo cuenta cuando el personal lo confirma.
+5. **Tres roles y cambio rápido de usuario.** Paneles distintos para cliente, repartidor y administrador. En **Perfil → Cambiar de usuario** se pasa entre las cuentas guardadas en el teléfono con un toque, cada una con sus propios permisos.
+6. **Notificaciones push.** Avisos cuando el pedido cambia de estado, también con la app cerrada. Al tocarlos se abre el pedido.
+7. **Calificación con estrellas.** Estrellas animadas (tocar o deslizar), etiquetas rápidas y comentario. La administración ve el promedio y los comentarios.
+8. **Reportes y agenda.** Ventas por periodo, servicio y método de pago con gráficas, exportación a PDF y CSV, y una agenda de entregas de 14 días.
+
+## Capturas de pantalla
+
+| Pantalla de carga | Inicio del cliente | Nuevo pedido | Detalle del pedido |
+|:---:|:---:|:---:|:---:|
+| <img src="docs/screenshots/01-pantalla-de-carga.jpg" width="190" alt="Pantalla de carga con la lavadora animada"> | <img src="docs/screenshots/02-inicio-cliente.jpg" width="190" alt="Inicio del cliente con accesos rápidos"> | <img src="docs/screenshots/03-nuevo-pedido.jpg" width="190" alt="Confirmación de un nuevo pedido"> | <img src="docs/screenshots/04-detalle-pedido.jpg" width="190" alt="Detalle de un pedido con su seguimiento"> |
+
+Las imágenes están en [`docs/screenshots/`](docs/screenshots). Las de `screenshots/` corresponden a la versión 1.
+
+## Tecnologías
+
+| Capa | Tecnología | Uso en LavaYa |
+|---|---|---|
+| Lenguaje y framework | **Dart 3** · **Flutter 3** (Material 3) | Interfaz para Android (también compila para iOS y web) |
+| Estado | **flutter_riverpod 2.6** | Proveedores de datos, sesión y tema |
+| Navegación | **go_router 18** | Rutas por rol y redirección según la sesión |
+| Backend | **Supabase** (`supabase_flutter 2.12`) | PostgreSQL con RLS, Auth, Storage privado, Realtime y Edge Functions (Deno) |
+| Notificaciones | **Firebase Cloud Messaging** (`firebase_messaging 17`) · `flutter_local_notifications` | Push en primer plano, en segundo plano y con la app cerrada |
+| Mapas y GPS | `flutter_map 8` · `latlong2` · `geolocator 14` | Mapa de OpenStreetMap y ubicación del repartidor |
+| Cámara y archivos | `image_picker` · `file_picker` | Fotos de evidencia y comprobantes |
+| Seguridad local | `flutter_secure_storage 11` | Sesión cifrada con Android Keystore |
+| Reportes | `pdf` · `printing` | Comprobantes y reportes en PDF |
+| Pruebas | `flutter_test` · `integration_test` · SQL (PostgreSQL 16) | Pruebas unitarias, de widgets, de integración y 290 pruebas de RLS |
+| Distribución | APK firmado · **GitHub Releases** | Ruta de distribución actual (plan para Google Play en [docs/PUBLICACION.md](docs/PUBLICACION.md)) |
+
+## Instalación
+
+### Opción A: instalar el APK (usuarios)
 
 1. Abre **[Releases](https://github.com/1225100347dlfl-arch/Vistas-completas-de-la-Aplicaci-n/releases/latest)** desde el teléfono.
 2. Descarga el archivo **`LavaYa-<versión>.apk`** de la versión más reciente.
 3. Ábrelo. Si Android lo pide, permite instalar apps **solo para el navegador o el administrador de archivos que usaste**, instala y vuelve a desactivar ese permiso.
 4. Abre LavaYa y crea tu cuenta (siempre se crea como **cliente**).
 
-Requisitos: Android 6.0 o superior y conexión a internet. Es una versión de prueba escolar; no está en Google Play.
-Las cuentas de **repartidor** y **administración** las crea el administrador desde la app (ver tabla de abajo).
+Requisitos: Android 7.0 o superior y conexión a internet. Es una versión de prueba escolar; no está en Google Play.
+Las cuentas de **repartidor** y **administración** las crea el administrador desde la app (ver [Tipos de usuario](#tipos-de-usuario)).
 
-| Tipo de usuario | Cómo entra |
-|---|---|
-| Cliente | Se registra en **Crear cuenta** y confirma su correo |
-| Repartidor | El administrador lo da de alta en **Repartidores → Nuevo repartidor** y le comparte su correo y contraseña |
-| Administrador | Una cuenta registrada que se promueve en Supabase con `select privado.promover_a_administrador('correo');` |
 
 **Cambiar de tipo de usuario en el mismo teléfono:** en **Perfil → Cambiar de usuario** aparecen las cuentas en las que
 ya se entró (cliente, repartidor, administrador) y se cambia con un toque, sin volver a escribir la contraseña.
@@ -33,7 +78,122 @@ Con **Agregar otra cuenta** se entra con otra sin perder la actual. No se guarda
 de Supabase, cifrada en el Keystore del teléfono. Cambiar de cuenta no da permisos: cada cuenta conserva el rol que
 le asignó administración y PostgreSQL lo sigue validando. **Cerrar sesión** quita la cuenta del teléfono.
 
-## Qué incluye
+### Opción B: compilar el proyecto (desarrolladores)
+
+Requisitos: Flutter 3.x estable, Android Studio o el SDK de Android, y un proyecto de Supabase.
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/1225100347dlfl-arch/Vistas-completas-de-la-Aplicaci-n.git
+cd Vistas-completas-de-la-Aplicaci-n
+
+# 2. Instalar dependencias
+flutter pub get
+
+# 3. Configurar las claves públicas de Supabase (no se suben al repositorio)
+cp env/dev.example.json env/dev.json      # y edita SUPABASE_URL y SUPABASE_ANON_KEY
+
+# 4. Crear la base de datos: ejecuta supabase/reinicio/2_todas_las_migraciones.sql en el SQL Editor
+
+# 5. Ejecutar en un teléfono o emulador
+flutter run --dart-define-from-file=env/dev.json
+
+# 6. Generar el APK de publicación (requiere android/key.properties con tu clave de firma)
+flutter build apk --release --dart-define-from-file=env/dev.json
+```
+
+Para las notificaciones push, coloca tu `android/app/google-services.json` de Firebase. La guía completa, con
+Firebase, Edge Functions y la clave de firma, está en [docs/INSTALACION.md](docs/INSTALACION.md).
+
+## Estructura
+
+```
+lib/
+├── core/            configuración (entorno), tema claro/oscuro, router, validaciones, formatos, errores
+├── dominio/         entidades, reglas (estados, permisos, asistente) e interfaces de repositorio
+├── datos/           repositorios Supabase, sesión cifrada, Realtime
+├── servicios/       push (FCM + notificaciones locales), archivos, exportación de reportes
+└── presentacion/    proveedores Riverpod, componentes reutilizables y pantallas por módulo
+supabase/
+├── migrations/      12 migraciones SQL reproducibles
+├── functions/       enviar-push (FCM HTTP v1), admin-usuarios, crear-pago y webhook-pago (PayPal)
+└── tests/           pruebas SQL de RLS y reglas de negocio
+test/                pruebas unitarias y de widgets (repositorios en memoria)
+integration_test/    flujo completo contra un proyecto Supabase de pruebas
+```
+
+Estado: **Riverpod** · Navegación: **GoRouter** · Backend: **supabase_flutter 2.x**.
+
+## Documentación del código (dartdoc)
+
+Las clases, funciones y proveedores públicos de `lib/` están documentados con comentarios `///` en formato
+dartdoc: qué hacen, sus parámetros entre corchetes (`[actual]`) y ejemplos de uso. Para generar la documentación
+HTML ejecuta `dart doc` en la raíz; el resultado queda en `doc/api/`.
+
+**Ejemplo 1: regla de evidencias** (`lib/dominio/entidades/evidencia.dart`)
+
+~~~dart
+/// Qué evidencia hace falta para que el repartidor pase de [actual] a
+/// [destino]. Devuelve `null` si ese cambio no necesita foto.
+///
+/// La base de datos aplica la misma regla en `cambiar_estado_pedido`, así que
+/// aunque alguien salte la interfaz, el pedido no avanza sin evidencia.
+///
+/// ```dart
+/// evidenciaRequerida('en_recoleccion', 'en_revision'); // TipoEvidencia.recoleccion
+/// evidenciaRequerida('en_camino', 'entregado');        // TipoEvidencia.entrega
+/// evidenciaRequerida('listo', 'en_camino');            // null
+/// ```
+TipoEvidencia? evidenciaRequerida(String actual, String destino) {
+  if (actual == 'en_recoleccion' && (destino == 'en_revision' || destino == 'en_produccion')) {
+    return TipoEvidencia.recoleccion;
+  }
+  if (actual == 'en_camino' && destino == 'entregado') return TipoEvidencia.entrega;
+  return null;
+}
+~~~
+
+**Ejemplo 2: redirección por rol** (`lib/core/router/app_router.dart`)
+
+~~~dart
+/// Decide a dónde ir según el [estado] de la sesión, el [nivel] del rol y la
+/// [ubicacion] actual. Devuelve `null` si puede quedarse donde está. Es una
+/// función pura, así que se prueba sin levantar la app.
+///
+/// ```dart
+/// redirigir(EstadoSesion.sinSesion, null, '/pedidos');              // '/login'
+/// redirigir(EstadoSesion.autenticado, NivelRol.cliente, '/login');  // '/inicio'
+/// redirigir(EstadoSesion.autenticado, NivelRol.cliente, '/usuarios'); // '/inicio'
+/// ```
+String? redirigir(EstadoSesion estado, NivelRol? nivel, String ubicacion,
+    {bool bienvenidaPendiente = false}) { ... }
+~~~
+
+**Ejemplo 3: comentario de la calificación** (`lib/presentacion/componentes/estrellas.dart`)
+
+~~~dart
+/// Une las [etiquetas] elegidas y el [texto] escrito en un solo comentario de
+/// máximo 500 caracteres (lo que permite la base de datos). Devuelve `null`
+/// si no hay nada que guardar.
+///
+/// ```dart
+/// componerComentario(['Puntual', 'Ropa impecable'], 'Muy amables');
+/// // 'Puntual · Ropa impecable\nMuy amables'
+///
+/// componerComentario([], '   '); // null
+/// ```
+String? componerComentario(Iterable<String> etiquetas, String texto) { ... }
+~~~
+
+## Tipos de usuario
+
+| Tipo de usuario | Cómo entra |
+|---|---|
+| Cliente | Se registra en **Crear cuenta** y confirma su correo |
+| Repartidor | El administrador lo da de alta en **Repartidores → Nuevo repartidor** y le comparte su correo y contraseña |
+| Administrador | Una cuenta registrada que se promueve en Supabase con `select privado.promover_a_administrador('correo');` |
+
+## Detalle de funciones
 
 | Área | Implementación |
 |---|---|
@@ -65,25 +225,6 @@ le asignó administración y PostgreSQL lo sigue validando. **Cerrar sesión** q
 | UX/UI | Íconos de línea sencillos (Lucide) en toda la app, Material 3, modo claro/oscuro/sistema, navegación inferior en teléfono y riel lateral en tableta, estados de carga/vacío/error, confirmaciones, prevención de envíos duplicados, mensajes de error en español |
 | Conservado de LavaYa 1 | Direcciones guardadas, calificación del servicio, repartidores, cancelación con motivo, historial |
 
-## Estructura
-
-```
-lib/
-├── core/            configuración (entorno), tema claro/oscuro, router, validaciones, formatos, errores
-├── dominio/         entidades, reglas (estados, permisos, asistente) e interfaces de repositorio
-├── datos/           repositorios Supabase, sesión cifrada, Realtime
-├── servicios/       push (FCM + notificaciones locales), archivos, exportación de reportes
-└── presentacion/    proveedores Riverpod, componentes reutilizables y pantallas por módulo
-supabase/
-├── migrations/      12 migraciones SQL reproducibles
-├── functions/       enviar-push (FCM HTTP v1), admin-usuarios, crear-pago y webhook-pago (PayPal)
-└── tests/           pruebas SQL de RLS y reglas de negocio
-test/                pruebas unitarias y de widgets (repositorios en memoria)
-integration_test/    flujo completo contra un proyecto Supabase de pruebas
-```
-
-Estado: **Riverpod** · Navegación: **GoRouter** · Backend: **supabase_flutter 2.x**.
-
 ## Verificación realizada
 
 - **SQL**: las 12 migraciones se aplicaron sobre PostgreSQL 16 local (con un sustituto mínimo de `auth`/`storage`)
@@ -100,11 +241,6 @@ Estado: **Riverpod** · Navegación: **GoRouter** · Backend: **supabase_flutter
   Supabase y Firebase (ver docs/INSTALACION.md). Las pruebas de widgets y de integración están escritas y
   tipadas, pero no se pudieron ejecutar en el entorno donde se desarrolló (sin motor de Flutter ni cuentas).
 
-## Capturas
-
-Las imágenes de `screenshots/` corresponden a la versión 1 (almacenamiento local). Las capturas de la
-versión 2.1 para la ficha de distribución se guardan en `docs/capturas/` (ver [docs/FICHA_DISTRIBUCION.md](docs/FICHA_DISTRIBUCION.md)).
-
 ## Publicación y versiones
 
 - Ruta de distribución: **GitHub Releases** (APK firmado). Paso a paso en [docs/DISTRIBUCION.md](docs/DISTRIBUCION.md) (detalle técnico en [docs/PUBLICACION.md](docs/PUBLICACION.md)).
@@ -112,3 +248,10 @@ versión 2.1 para la ficha de distribución se guardan en `docs/capturas/` (ver 
 - Evidencias y pruebas con usuarios: [docs/EVIDENCIAS_PUBLICACION.md](docs/EVIDENCIAS_PUBLICACION.md) y [docs/PRUEBAS_USUARIOS.md](docs/PRUEBAS_USUARIOS.md).
 - Seguridad: el repositorio no incluye `key.properties`, keystores (`.jks`), `env/*.json` ni `google-services.json`
   (`.gitignore`). La clave `anon` de Supabase es pública por diseño; la `service_role` nunca va en la app.
+
+## Autoría
+
+Proyecto de la asignatura **Desarrollo de Aplicaciones Móviles** (Unidad IV, publicación de aplicaciones móviles),
+Universidad Tecnológica del Norte de Guanajuato, grupo GTID244.
+
+- Diana Laura Flores López

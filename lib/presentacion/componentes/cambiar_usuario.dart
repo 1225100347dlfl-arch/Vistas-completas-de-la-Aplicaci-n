@@ -19,6 +19,7 @@ Color colorDeNivel(NivelRol nivel) => switch (nivel) {
       NivelRol.cliente => PaletaLava.primario,
     };
 
+/// Ícono que representa cada tipo de usuario.
 IconData iconoDeNivel(NivelRol nivel) => switch (nivel) {
       NivelRol.administrador => Ic.adminPanelSettings,
       NivelRol.empleado => Ic.manageAccounts,
@@ -26,6 +27,7 @@ IconData iconoDeNivel(NivelRol nivel) => switch (nivel) {
       NivelRol.cliente => Ic.person,
     };
 
+/// Etiqueta de color con el nombre del rol (cliente, repartidor, administrador).
 class EtiquetaRol extends StatelessWidget {
   const EtiquetaRol({super.key, required this.nivel, required this.texto});
   final NivelRol nivel;

@@ -59,8 +59,17 @@ class EvidenciaReparto {
       );
 }
 
-/// Qué evidencia hace falta para que el repartidor pase de [actual] al
-/// siguiente estado (la base de datos aplica la misma regla).
+/// Qué evidencia hace falta para que el repartidor pase de [actual] a
+/// [destino]. Devuelve `null` si ese cambio no necesita foto.
+///
+/// La base de datos aplica la misma regla en `cambiar_estado_pedido`, así que
+/// aunque alguien salte la interfaz, el pedido no avanza sin evidencia.
+///
+/// ```dart
+/// evidenciaRequerida('en_recoleccion', 'en_revision'); // TipoEvidencia.recoleccion
+/// evidenciaRequerida('en_camino', 'entregado');        // TipoEvidencia.entrega
+/// evidenciaRequerida('listo', 'en_camino');            // null
+/// ```
 TipoEvidencia? evidenciaRequerida(String actual, String destino) {
   if (actual == 'en_recoleccion' && (destino == 'en_revision' || destino == 'en_produccion')) {
     return TipoEvidencia.recoleccion;

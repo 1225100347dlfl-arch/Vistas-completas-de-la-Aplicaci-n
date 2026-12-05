@@ -6,6 +6,7 @@
 /// Lógica pura (sin Flutter) para poder probarla sola.
 library;
 
+/// Tipo de prenda de la calculadora de carga con su peso aproximado.
 class PrendaCalculadora {
   const PrendaCalculadora({
     required this.clave,
@@ -42,6 +43,7 @@ const prendasCalculadora = <PrendaCalculadora>[
 /// Capacidad típica de una lavadora doméstica, para comparar.
 const kgPorCargaDomestica = 7.0;
 
+/// Resultado de la calculadora: kilos estimados y precio aproximado.
 class ResultadoCarga {
   const ResultadoCarga({
     required this.kilos,

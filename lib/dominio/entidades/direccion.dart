@@ -1,5 +1,6 @@
 import '../../core/formato.dart';
 
+/// Dirección del cliente para recolección o entrega (alias, calle, colonia, referencias y coordenadas).
 class Direccion {
   const Direccion({
     required this.id,

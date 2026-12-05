@@ -9,8 +9,10 @@ import '../../core/tema/iconos.dart';
 /// Centro de Dolores Hidalgo, Gto. (vista inicial cuando no hay coordenadas).
 const centroPorDefecto = LatLng(21.1561, -100.9318);
 
+/// Tipo de marcador en el mapa: repartidor, destino o punto elegido.
 enum TipoMarcador { repartidor, destino, seleccion }
 
+/// Marcador que se dibuja sobre el mapa de OpenStreetMap.
 class MarcadorMapa {
   const MarcadorMapa(this.punto, this.tipo, {this.etiqueta});
   final LatLng punto;

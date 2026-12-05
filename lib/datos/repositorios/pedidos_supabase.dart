@@ -8,6 +8,7 @@ import '../../dominio/reglas/estados_pedido.dart';
 import '../../dominio/repositorios/repositorios.dart';
 import 'auth_y_perfiles_supabase.dart';
 
+/// Implementación de [PedidosRepositorio]: crear, listar, filtrar y cambiar el estado de los pedidos.
 class PedidosRepositorioSupabase implements PedidosRepositorio {
   PedidosRepositorioSupabase(this._db);
   final SupabaseClient _db;

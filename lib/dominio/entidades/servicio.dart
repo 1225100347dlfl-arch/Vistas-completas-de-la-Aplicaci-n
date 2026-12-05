@@ -1,5 +1,6 @@
 import '../../core/formato.dart';
 
+/// Servicio del catálogo (por ejemplo, lavado y planchado) con precio de referencia y tiempo de producción.
 class Servicio {
   const Servicio({
     required this.id,

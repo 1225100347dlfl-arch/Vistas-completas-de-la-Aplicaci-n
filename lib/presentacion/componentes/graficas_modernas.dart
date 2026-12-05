@@ -87,6 +87,7 @@ class _PintorLinea extends CustomPainter {
   bool shouldRepaint(covariant _PintorLinea o) => o.avance != avance || o.valores != valores || o.color != color;
 }
 
+/// Segmento de una gráfica de dona con valor, etiqueta y color.
 class SegmentoDona {
   const SegmentoDona(this.valor, this.color);
   final double valor;

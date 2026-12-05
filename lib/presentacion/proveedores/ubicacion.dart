@@ -7,8 +7,10 @@ import '../../servicios/servicio_ubicacion.dart';
 import 'base.dart';
 import 'sesion.dart';
 
+/// Fuente de ubicación GPS del teléfono.
 final fuenteUbicacionProvider = Provider<FuenteUbicacion>((ref) => const FuenteUbicacionGps());
 
+/// Estado de la ubicación compartida del repartidor mientras está en ruta.
 class EstadoCompartir {
   const EstadoCompartir({this.pedidos = const {}, this.ultimoEnvio, this.error});
 
@@ -118,5 +120,6 @@ class CompartirUbicacion extends Notifier<EstadoCompartir> {
   }
 }
 
+/// Controla cuándo el repartidor comparte su ubicación (solo en ruta).
 final compartirUbicacionProvider =
     NotifierProvider<CompartirUbicacion, EstadoCompartir>(CompartirUbicacion.new);

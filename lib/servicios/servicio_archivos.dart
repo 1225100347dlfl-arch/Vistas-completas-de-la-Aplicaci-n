@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../core/errores.dart';
 import '../dominio/entidades/varios.dart';
 
+/// Archivo elegido en el dispositivo, ya validado (nombre, tipo y tamaño).
 class ArchivoSeleccionado {
   const ArchivoSeleccionado({required this.nombre, required this.bytes, required this.mime});
   final String nombre;
@@ -54,6 +55,7 @@ class ValidadorArchivos {
   }
 }
 
+/// Abre el selector de archivos y valida extensión, tipo y tamaño antes de subir.
 class ServicioArchivos {
   const ServicioArchivos();
 

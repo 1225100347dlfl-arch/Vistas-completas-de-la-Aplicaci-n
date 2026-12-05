@@ -19,6 +19,7 @@ double distanciaKm(double lat1, double lng1, double lat2, double lng2) {
   return radioTierra * 2 * math.atan2(math.sqrt(a), math.sqrt(1 - a));
 }
 
+/// Parada de la ruta del día del repartidor.
 class ParadaRuta {
   const ParadaRuta({required this.servicio, required this.kmDesdeAnterior});
   final ServicioRuta servicio;
@@ -28,6 +29,7 @@ class ParadaRuta {
   final double? kmDesdeAnterior;
 }
 
+/// Ruta ordenada del repartidor para el día, con sus paradas.
 class RutaDelDia {
   const RutaDelDia({required this.paradas, required this.sinUbicacion, required this.desdeMiUbicacion});
   final List<ParadaRuta> paradas;

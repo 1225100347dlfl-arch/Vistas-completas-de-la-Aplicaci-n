@@ -20,21 +20,26 @@ import 'sesion.dart';
 // ---------------------------------------------------------------------
 // Catálogos
 // ---------------------------------------------------------------------
+/// Servicios del catálogo; el parámetro indica si solo se listan los activos.
 final serviciosProvider = FutureProvider.autoDispose.family<List<Servicio>, bool>((ref, soloActivos) async {
   refrescarConCambios(ref, const ['servicios']);
   return ref.watch(serviciosRepoProvider).listar(soloActivos: soloActivos);
 });
 
+/// Roles disponibles.
 final rolesProvider = FutureProvider.autoDispose<List<Rol>>((ref) async {
   return ref.watch(rolesRepoProvider).listar();
 });
 
+/// Filtros de la lista de usuarios: texto, rol y si están activos.
 typedef FiltroUsuarios = ({String busqueda, int? rolId, bool? activos});
 
+/// Usuarios que cumplen un [FiltroUsuarios].
 final usuariosProvider = FutureProvider.autoDispose.family<List<Perfil>, FiltroUsuarios>((ref, f) async {
   return ref.watch(perfilesRepoProvider).listar(busqueda: f.busqueda, rolId: f.rolId, activos: f.activos);
 });
 
+/// Perfil de un usuario por su id.
 final usuarioProvider = FutureProvider.autoDispose.family<Perfil, String>((ref, id) async {
   return ref.watch(perfilesRepoProvider).obtener(id);
 });
@@ -47,14 +52,17 @@ final personalProvider = FutureProvider.autoDispose<List<Perfil>>((ref) async {
   return [...empleados, ...admins];
 });
 
+/// Lista de clientes (para el personal).
 final clientesProvider = FutureProvider.autoDispose<List<Perfil>>((ref) async {
   return ref.watch(perfilesRepoProvider).listar(nivel: NivelRol.cliente);
 });
 
+/// Direcciones del cliente actual.
 final direccionesProvider = FutureProvider.autoDispose<List<Direccion>>((ref) async {
   return ref.watch(direccionesRepoProvider).mias();
 });
 
+/// Métodos de pago; el parámetro indica si solo se listan los activos.
 final metodosPagoProvider = FutureProvider.autoDispose.family<List<MetodoPago>, bool>((ref, soloActivos) async {
   return ref.watch(pagosRepoProvider).metodos(soloActivos: soloActivos);
 });
@@ -89,6 +97,7 @@ final satisfaccion30Provider = FutureProvider.autoDispose<Satisfaccion>((ref) as
   return ref.watch(reportesRepoProvider).satisfaccion(fin.subtract(const Duration(days: 30)), fin);
 });
 
+/// Configuración general del negocio.
 final configuracionProvider = FutureProvider.autoDispose<ConfiguracionSistema>((ref) async {
   return ref.watch(reportesRepoProvider).configuracion();
 });
@@ -96,11 +105,13 @@ final configuracionProvider = FutureProvider.autoDispose<ConfiguracionSistema>((
 // ---------------------------------------------------------------------
 // Pedidos (con actualización en tiempo real)
 // ---------------------------------------------------------------------
+/// Pedidos que cumplen un [FiltroPedidos].
 final pedidosProvider = FutureProvider.autoDispose.family<List<Pedido>, FiltroPedidos>((ref, filtro) async {
   refrescarConCambios(ref, const ['pedidos']);
   return ref.watch(pedidosRepoProvider).listar(filtro);
 });
 
+/// Un pedido por su id.
 final pedidoProvider = FutureProvider.autoDispose.family<Pedido, String>((ref, id) async {
   refrescarConCambios(ref, const ['pedidos'], columna: 'id', valor: id);
   refrescarConCambios(ref, const ['detalles_pedido'], columna: 'pedido_id', valor: id);
@@ -108,34 +119,41 @@ final pedidoProvider = FutureProvider.autoDispose.family<Pedido, String>((ref, i
   return ref.watch(pedidosRepoProvider).obtener(id);
 });
 
+/// Historial de cambios de un pedido.
 final historialProvider = FutureProvider.autoDispose.family<List<CambioHistorial>, String>((ref, id) async {
   refrescarConCambios(ref, const ['historial_pedidos'], columna: 'pedido_id', valor: id);
   return ref.watch(pedidosRepoProvider).historial(id);
 });
 
+/// Comentarios de un pedido.
 final comentariosProvider = FutureProvider.autoDispose.family<List<ComentarioPedido>, String>((ref, id) async {
   refrescarConCambios(ref, const ['comentarios_pedido'], columna: 'pedido_id', valor: id);
   return ref.watch(pedidosRepoProvider).comentarios(id);
 });
 
+/// Archivos adjuntos de un pedido.
 final archivosProvider = FutureProvider.autoDispose.family<List<ArchivoPedido>, String>((ref, id) async {
   refrescarConCambios(ref, const ['archivos'], columna: 'pedido_id', valor: id);
   return ref.watch(archivosRepoProvider).dePedido(id);
 });
 
+/// Cotizaciones de un pedido.
 final cotizacionesPedidoProvider = FutureProvider.autoDispose.family<List<Cotizacion>, String>((ref, id) async {
   refrescarConCambios(ref, const ['cotizaciones'], columna: 'pedido_id', valor: id);
   return ref.watch(cotizacionesRepoProvider).dePedido(id);
 });
 
+/// Calificación de un pedido, o `null` si aún no se califica.
 final calificacionProvider = FutureProvider.autoDispose.family<Calificacion?, String>((ref, id) async {
   return ref.watch(pedidosRepoProvider).calificacion(id);
 });
 
+/// Fecha estimada de entrega de un pedido.
 final estimacionPedidoProvider = FutureProvider.autoDispose.family<EstimacionEntrega, String>((ref, id) async {
   return ref.watch(pedidosRepoProvider).estimarPedido(id);
 });
 
+/// Cotizaciones filtradas por estado (todas si es `null`).
 final cotizacionesProvider = FutureProvider.autoDispose.family<List<Cotizacion>, EstadoCotizacion?>((ref, estado) async {
   refrescarConCambios(ref, const ['cotizaciones']);
   return ref.watch(cotizacionesRepoProvider).listar(estado: estado);
@@ -144,11 +162,13 @@ final cotizacionesProvider = FutureProvider.autoDispose.family<List<Cotizacion>,
 // ---------------------------------------------------------------------
 // Dashboard, actividad y notificaciones
 // ---------------------------------------------------------------------
+/// Números del panel de inicio según el rol.
 final resumenDashboardProvider = FutureProvider.autoDispose<ResumenDashboard>((ref) async {
   refrescarConCambios(ref, const ['pedidos', 'cotizaciones', 'notificaciones']);
   return ref.watch(reportesRepoProvider).resumenDashboard();
 });
 
+/// Eventos del centro de actividad, opcionalmente de un solo tipo.
 final actividadProvider = FutureProvider.autoDispose.family<List<Actividad>, String?>((ref, tipo) async {
   refrescarConCambios(ref, const ['actividad']);
   return ref.watch(reportesRepoProvider).actividad(tipo: tipo);
@@ -161,6 +181,7 @@ final notificacionesProvider = StreamProvider<List<Notificacion>>((ref) {
   return ref.watch(notificacionesRepoProvider).observar(uid);
 });
 
+/// Cantidad de notificaciones sin leer.
 final noLeidasProvider = Provider<int>((ref) {
   final lista = ref.watch(notificacionesProvider).maybeWhen(data: (l) => l, orElse: () => const <Notificacion>[]);
   return lista.where((n) => !n.leida).length;
@@ -183,11 +204,13 @@ final seguimientoProvider = FutureProvider.autoDispose.family<Seguimiento, Strin
   return ref.watch(repartoRepoProvider).seguimiento(pedidoId);
 });
 
+/// Resumen de repartidores para administración.
 final repartidoresProvider = FutureProvider.autoDispose<List<ResumenRepartidor>>((ref) async {
   refrescarConCambios(ref, const ['pedidos']);
   return ref.watch(repartoRepoProvider).repartidores();
 });
 
+/// Calificaciones de los clientes para el personal.
 final calificacionesProvider = FutureProvider.autoDispose<List<CalificacionListada>>((ref) async {
   refrescarConCambios(ref, const ['calificaciones']);
   return ref.watch(reportesRepoProvider).calificaciones();

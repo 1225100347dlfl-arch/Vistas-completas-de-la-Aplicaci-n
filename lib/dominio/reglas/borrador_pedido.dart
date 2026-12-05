@@ -56,8 +56,10 @@ class LineaBorrador {
   static String? _limpio(String? s) => (s == null || s.trim().isEmpty) ? null : s.trim();
 }
 
+/// Gravedad de un aviso del asistente de pedidos.
 enum NivelAviso { error, advertencia, consejo }
 
+/// Aviso que muestra el asistente de pedidos mientras el cliente llena los pasos.
 class AvisoAsistente {
   const AvisoAsistente(this.nivel, this.mensaje);
   final NivelAviso nivel;

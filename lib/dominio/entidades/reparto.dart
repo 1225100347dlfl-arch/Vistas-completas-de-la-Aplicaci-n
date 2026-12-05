@@ -69,6 +69,7 @@ class Seguimiento {
   }
 }
 
+/// Tramo del servicio que atiende el repartidor: recolección o entrega.
 enum FaseServicio {
   recoleccion('recoleccion', 'Recolección'),
   entrega('entrega', 'Entrega'),
@@ -83,6 +84,7 @@ enum FaseServicio {
       FaseServicio.values.firstWhere((e) => e.valor == v, orElse: () => FaseServicio.enSucursal);
 }
 
+/// Servicio en la ruta del repartidor: pedido, fase, dirección, horario y estado.
 class LineaServicio {
   const LineaServicio({required this.nombre, required this.cantidad, required this.unidad});
   final String nombre;
@@ -172,6 +174,7 @@ class ServicioRuta {
       );
 }
 
+/// Situación del repartidor para administración: disponible, en ruta, ocupado o fuera de servicio.
 enum EstadoOperativo {
   disponible('disponible', 'Disponible'),
   enRuta('en_ruta', 'En ruta'),

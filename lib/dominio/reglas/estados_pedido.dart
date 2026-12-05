@@ -182,6 +182,7 @@ enum EstadoPedido {
   }
 }
 
+/// Estado de una cotización: pendiente, aceptada o rechazada.
 enum EstadoCotizacion {
   enviada('enviada', 'Pendiente de respuesta'),
   aceptada('aceptada', 'Aceptada'),
@@ -199,6 +200,7 @@ enum EstadoCotizacion {
   bool get vigente => this == enviada;
 }
 
+/// Prioridad de un pedido para producción: normal, alta o urgente.
 enum Prioridad {
   normal('normal', 'Normal'),
   media('media', 'Media'),

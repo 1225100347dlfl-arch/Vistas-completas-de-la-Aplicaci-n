@@ -20,6 +20,7 @@ import '../../dominio/reglas/estados_pedido.dart';
 import '../../dominio/repositorios/repositorios.dart';
 import 'auth_y_perfiles_supabase.dart';
 
+/// Implementación de [ServiciosRepositorio]: catálogo de servicios de lavandería.
 class ServiciosRepositorioSupabase implements ServiciosRepositorio {
   ServiciosRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -42,6 +43,7 @@ class ServiciosRepositorioSupabase implements ServiciosRepositorio {
       });
 }
 
+/// Implementación de [DireccionesRepositorio]: direcciones guardadas del cliente con baja lógica.
 class DireccionesRepositorioSupabase implements DireccionesRepositorio {
   DireccionesRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -79,6 +81,7 @@ class DireccionesRepositorioSupabase implements DireccionesRepositorio {
       intentar(() => _db.from('direcciones').update({'activa': false, 'predeterminada': false}).eq('id', id));
 }
 
+/// Implementación de [CotizacionesRepositorio]: versiones de cotización y su aceptación o rechazo.
 class CotizacionesRepositorioSupabase implements CotizacionesRepositorio {
   CotizacionesRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -119,6 +122,7 @@ class CotizacionesRepositorioSupabase implements CotizacionesRepositorio {
           }));
 }
 
+/// Implementación de [PagosRepositorio]: registro, aviso y confirmación de pagos mediante funciones SQL.
 class PagosRepositorioSupabase implements PagosRepositorio {
   PagosRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -197,6 +201,7 @@ class PagosRepositorioSupabase implements PagosRepositorio {
       });
 }
 
+/// Implementación de [EvidenciasRepositorio]: fotos de recolección y entrega en un bucket privado con URLs firmadas.
 class EvidenciasRepositorioSupabase implements EvidenciasRepositorio {
   EvidenciasRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -269,6 +274,7 @@ class EvidenciasRepositorioSupabase implements EvidenciasRepositorio {
   }
 }
 
+/// Implementación de [ArchivosRepositorio]: archivos adjuntos a un pedido en Storage privado.
 class ArchivosRepositorioSupabase implements ArchivosRepositorio {
   ArchivosRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -326,6 +332,7 @@ class ArchivosRepositorioSupabase implements ArchivosRepositorio {
   static String _aleatorio() => _rnd.nextInt(0x7fffffff).toRadixString(36);
 }
 
+/// Implementación de [NotificacionesRepositorio]: avisos dentro de la app y dispositivos para push.
 class NotificacionesRepositorioSupabase implements NotificacionesRepositorio {
   NotificacionesRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -352,6 +359,7 @@ class NotificacionesRepositorioSupabase implements NotificacionesRepositorio {
       intentar(() => _db.rpc('desactivar_dispositivo', params: {'p_token': token}));
 }
 
+/// Implementación de [ReportesRepositorio]: resúmenes por periodo, estado, cliente, servicio y método de pago.
 class ReportesRepositorioSupabase implements ReportesRepositorio {
   ReportesRepositorioSupabase(this._db);
   final SupabaseClient _db;
@@ -417,6 +425,7 @@ class ReportesRepositorioSupabase implements ReportesRepositorio {
       });
 }
 
+/// Implementación de [RepartoRepositorio]: ruta del repartidor, disponibilidad y ubicación en ruta.
 class RepartoRepositorioSupabase implements RepartoRepositorio {
   RepartoRepositorioSupabase(this._db);
   final SupabaseClient _db;

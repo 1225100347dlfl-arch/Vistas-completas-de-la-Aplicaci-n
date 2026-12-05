@@ -86,6 +86,7 @@ class ProgresoDia {
   bool get completo => total > 0 && hechos >= total;
 }
 
+/// Calcula el avance del día (pedidos entregados frente a programados) para el panel de operación.
 ProgresoDia progresoDelDia(ResumenDashboard r) {
   final hechos = r.entero('entregados_hoy');
   final pendientes = r.entero('por_recoger') + r.entero('por_entregar') + r.entero('en_ruta');

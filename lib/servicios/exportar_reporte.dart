@@ -32,6 +32,7 @@ class ReporteDatos {
   double get cotizadoPendiente => Json.dbl(resumen['cotizado_pendiente']);
 }
 
+/// Genera el PDF de un reporte y el texto CSV para copiar a Excel.
 class ExportadorReporte {
   const ExportadorReporte();
 

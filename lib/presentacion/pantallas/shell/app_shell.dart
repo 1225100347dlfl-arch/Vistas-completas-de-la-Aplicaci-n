@@ -11,6 +11,7 @@ import '../../proveedores/sesion.dart';
 import '../reparto/reparto_pantallas.dart';
 import '../../../core/tema/iconos.dart';
 
+/// Destino de la navegación inferior o lateral (ruta, ícono y etiqueta).
 class Destino {
   const Destino(this.ruta, this.etiqueta, this.icono, this.iconoActivo, {this.esNotificaciones = false});
   final String ruta;
@@ -67,6 +68,7 @@ const destinosMas = [
   _agenda, _repartidores, _servicios, _usuarios, _roles, _reportes, _calificaciones, _actividad, _configuracion, _perfil,
 ];
 
+/// Devuelve qué destino de la navegación corresponde a la ubicación actual.
 int indiceSeleccionado(List<Destino> destinos, String ubicacion) {
   var mejor = -1;
   var largo = -1;
@@ -84,6 +86,7 @@ int indiceSeleccionado(List<Destino> destinos, String ubicacion) {
   return mejor < 0 ? 0 : mejor;
 }
 
+/// Estructura común con navegación inferior en teléfono y riel lateral en tableta.
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.ubicacion, required this.child});
   final String ubicacion;
