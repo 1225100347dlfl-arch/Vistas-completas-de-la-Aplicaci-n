@@ -11,6 +11,8 @@
 - Calificación con estrellas animadas (tocar o deslizar), etiquetas rápidas y comentario.
 - Pantalla de inicio: la lavadora aparece desde el primer instante (sin pantalla azul vacía).
 - Ícono propio de LavaYa y aviso de privacidad completo dentro de la app.
+- Cambiar de usuario: botón en Perfil para pasar entre cliente, repartidor y administrador con un toque, sin escribir
+  la contraseña (solo con cuentas que ya entraron en ese teléfono; cada una conserva sus propios permisos).
 
 **Cambios**
 - El registro siempre crea cuentas de cliente; repartidores y administradores los da de alta el administrador.

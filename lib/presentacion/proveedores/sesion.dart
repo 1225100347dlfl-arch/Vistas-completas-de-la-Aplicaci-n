@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/errores.dart';
+import '../../dominio/entidades/cuenta_guardada.dart';
 import '../../dominio/entidades/perfil.dart';
 import '../../dominio/reglas/nivel_rol.dart';
 import '../../dominio/repositorios/repositorios.dart';
@@ -20,11 +21,13 @@ class SesionControlador extends ChangeNotifier {
     required AuthRepositorio auth,
     required PerfilesRepositorio perfiles,
     ServicioPush? push,
+    CuentasRepositorio? cuentas,
     Future<bool> Function()? leerBienvenidaVista,
     Future<void> Function()? guardarBienvenidaVista,
   })  : _auth = auth,
         _perfiles = perfiles,
         _push = push,
+        _cuentas = cuentas,
         _leerBienvenida = leerBienvenidaVista ?? _leerBienvenidaPrefs,
         _guardarBienvenida = guardarBienvenidaVista ?? _guardarBienvenidaPrefs;
 
@@ -61,6 +64,7 @@ class SesionControlador extends ChangeNotifier {
   final AuthRepositorio _auth;
   final PerfilesRepositorio _perfiles;
   final ServicioPush? _push;
+  final CuentasRepositorio? _cuentas;
   StreamSubscription<EventoSesion>? _sub;
 
   EstadoSesion _estado = EstadoSesion.iniciando;
@@ -124,6 +128,8 @@ class SesionControlador extends ChangeNotifier {
         return;
       }
       _estado = EstadoSesion.autenticado;
+      final cuentas = _cuentas;
+      if (cuentas != null) unawaited(cuentas.recordar(p).catchError((_) {}));
       final push = _push;
       if (cambioDeUsuario && push != null) unawaited(push.vincularUsuario());
     } catch (e) {
@@ -160,7 +166,48 @@ class SesionControlador extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// true si este teléfono permite cambiar de cuenta con un toque.
+  bool get cambioDeCuentaDisponible => _cuentas != null;
+
+  Future<List<CuentaGuardada>> cuentasGuardadas() async => await _cuentas?.listar() ?? const [];
+
+  /// Cambia a otra cuenta guardada (cliente, repartidor o administrador) sin
+  /// pedir contraseña. Los permisos son los de esa cuenta, no se heredan.
+  Future<void> cambiarDeCuenta(String usuarioId) async {
+    final cuentas = _cuentas;
+    if (cuentas == null || usuarioId == _perfil?.id) return;
+    await _push?.desvincularUsuario();
+    try {
+      await cuentas.cambiarA(usuarioId);
+    } finally {
+      // Se recarga el perfil de la cuenta que haya quedado abierta (la nueva,
+      // o la anterior si la otra sesión ya había expirado).
+      _perfil = null;
+      await _resolverSesionActual();
+      notifyListeners();
+    }
+  }
+
+  /// Entra con otra cuenta sin cerrar la actual, que queda guardada.
+  Future<void> agregarCuenta({required String correo, required String contrasena}) async {
+    await _push?.desvincularUsuario();
+    try {
+      await _auth.iniciarSesion(correo: correo, contrasena: contrasena);
+    } catch (_) {
+      final push = _push;
+      if (push != null && _estado == EstadoSesion.autenticado) unawaited(push.vincularUsuario());
+      rethrow;
+    }
+    _perfil = null;
+    await _resolverSesionActual();
+    notifyListeners();
+  }
+
+  Future<void> olvidarCuenta(String usuarioId) async => _cuentas?.olvidar(usuarioId);
+
   Future<void> cerrarSesion() async {
+    final id = _auth.usuarioId;
+    if (id != null) await _cuentas?.olvidar(id);
     await _push?.desvincularUsuario();
     await _auth.cerrarSesion();
     _perfil = null;
@@ -180,6 +227,7 @@ final sesionProvider = ChangeNotifierProvider<SesionControlador>((ref) {
     auth: ref.watch(authRepoProvider),
     perfiles: ref.watch(perfilesRepoProvider),
     push: ref.watch(servicioPushProvider),
+    cuentas: ref.watch(cuentasRepoProvider),
   );
 });
 

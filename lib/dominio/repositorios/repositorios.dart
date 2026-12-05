@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import '../entidades/cuenta_guardada.dart';
 import '../entidades/evidencia.dart';
 import '../entidades/agenda_satisfaccion.dart';
 import '../entidades/cotizacion.dart';
@@ -41,6 +42,22 @@ abstract class AuthRepositorio {
   Future<void> recuperarContrasena(String correo);
   Future<void> cambiarContrasena(String nueva);
   Future<void> cerrarSesion();
+}
+
+/// Cuentas guardadas en el teléfono para cambiar de usuario con un toque.
+abstract class CuentasRepositorio {
+  Future<List<CuentaGuardada>> listar();
+
+  /// Guarda o actualiza la cuenta con la sesión abierta en este momento.
+  Future<void> recordar(Perfil perfil);
+
+  /// Quita la cuenta del teléfono (no la borra de LavaYa).
+  Future<void> olvidar(String usuarioId);
+
+  /// Abre la sesión de otra cuenta guardada sin pedir contraseña. Si su
+  /// sesión ya expiró, la quita, regresa a la cuenta anterior y lanza un
+  /// error pidiendo volver a entrar con contraseña.
+  Future<void> cambiarA(String usuarioId);
 }
 
 abstract class PerfilesRepositorio {

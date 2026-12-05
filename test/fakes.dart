@@ -6,6 +6,7 @@ import 'package:lavaya/dominio/entidades/cotizacion.dart';
 import 'package:lavaya/dominio/entidades/direccion.dart';
 import 'package:lavaya/dominio/entidades/pago.dart';
 import 'package:lavaya/dominio/entidades/pedido.dart';
+import 'package:lavaya/dominio/entidades/cuenta_guardada.dart';
 import 'package:lavaya/dominio/entidades/perfil.dart';
 import 'package:lavaya/dominio/entidades/reparto.dart';
 import 'package:lavaya/dominio/entidades/servicio.dart';
@@ -49,6 +50,9 @@ class FakeAuth implements AuthRepositorio {
 
   @override
   String? get usuarioId => _uid;
+
+  /// Usado por [FakeCuentas] para simular que se restauró otra sesión.
+  void abrirComo(String? id) => _uid = id;
 
   @override
   Stream<EventoSesion> get eventos => _eventos.stream;
@@ -583,4 +587,40 @@ class FakeReparto implements RepartoRepositorio {
 
   @override
   Future<void> reprogramarRecoleccion(String pedidoId, DateTime fecha) async {}
+}
+
+
+/// Cuentas guardadas en memoria (sin tokens reales).
+class FakeCuentas implements CuentasRepositorio {
+  FakeCuentas(this.auth);
+  final FakeAuth auth;
+  final Map<String, CuentaGuardada> guardadas = {};
+  final Set<String> expiradas = {};
+
+  @override
+  Future<List<CuentaGuardada>> listar() async => guardadas.values.toList();
+
+  @override
+  Future<void> recordar(Perfil perfil) async {
+    guardadas[perfil.id] = CuentaGuardada(
+      usuarioId: perfil.id,
+      nombre: perfil.nombreCompleto,
+      correo: perfil.correo,
+      nivel: perfil.nivel,
+      rol: perfil.rol.nombre,
+    );
+  }
+
+  @override
+  Future<void> olvidar(String usuarioId) async => guardadas.remove(usuarioId);
+
+  @override
+  Future<void> cambiarA(String usuarioId) async {
+    if (!guardadas.containsKey(usuarioId)) throw const ErrorApp('No guardada');
+    if (expiradas.contains(usuarioId)) {
+      guardadas.remove(usuarioId);
+      throw const ErrorApp('La sesión expiró.');
+    }
+    auth.abrirComo(usuarioId);
+  }
 }

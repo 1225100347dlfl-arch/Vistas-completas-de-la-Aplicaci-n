@@ -10,6 +10,7 @@ import '../../../core/validadores.dart';
 import '../../../dominio/entidades/direccion.dart';
 import '../../../dominio/reglas/nivel_rol.dart';
 import '../../../servicios/servicio_push.dart';
+import '../../componentes/cambiar_usuario.dart';
 import '../../componentes/componentes.dart';
 import '../../componentes/mapa.dart';
 import '../../proveedores/base.dart';
@@ -230,6 +231,15 @@ class PerfilPantalla extends ConsumerWidget {
             child: Tarjeta(
               padding: const EdgeInsets.all(6),
               child: Column(children: [
+                if (ref.watch(sesionProvider).cambioDeCuentaDisponible)
+                  FilaMenu(
+                    key: const Key('perfil_cambiar_usuario'),
+                    icono: Ic.group,
+                    color: const Color(0xFF7C4DDB),
+                    titulo: 'Cambiar de usuario',
+                    subtitulo: 'Entra como cliente, repartidor o administrador',
+                    alTocar: () => mostrarCambiarUsuario(context),
+                  ),
                 if (perfil.puede(Permiso.verActividad))
                   FilaMenu(
                     icono: Ic.bolt,

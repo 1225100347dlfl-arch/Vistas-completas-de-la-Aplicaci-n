@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lavaya/core/errores.dart';
 import 'package:lavaya/core/router/app_router.dart';
 import 'package:lavaya/dominio/reglas/nivel_rol.dart';
 import 'package:lavaya/presentacion/pantallas/shell/app_shell.dart';
@@ -93,6 +94,69 @@ void main() {
       await sesion.cerrarSesion();
       expect(sesion.estado, EstadoSesion.sinSesion);
       expect(sesion.perfil, isNull);
+    });
+  });
+
+  group('Cambiar de usuario', () {
+    late FakeAuth auth;
+    late FakeCuentas cuentas;
+    late SesionControlador sesion;
+
+    setUp(() async {
+      auth = FakeAuth()
+        ..cuentas['cliente@prueba.mx'] = ('lavaya2026', perfilDe('c1', rolCliente))
+        ..cuentas['admin@prueba.mx'] = ('lavaya2026', perfilDe('a1', rolAdmin));
+      cuentas = FakeCuentas(auth);
+      sesion = SesionControlador(
+        auth: auth,
+        perfiles: FakePerfiles(auth),
+        cuentas: cuentas,
+        leerBienvenidaVista: () async => true,
+        guardarBienvenidaVista: () async {},
+      );
+      await sesion.iniciar(minimo: Duration.zero);
+      await auth.iniciarSesion(correo: 'cliente@prueba.mx', contrasena: 'lavaya2026');
+      await pumpEventQueue();
+    });
+
+    tearDown(() => sesion.dispose());
+
+    test('agregar otra cuenta conserva la anterior y se vuelve con un toque', () async {
+      expect(sesion.nivel, NivelRol.cliente);
+      await sesion.agregarCuenta(correo: 'admin@prueba.mx', contrasena: 'lavaya2026');
+      await pumpEventQueue();
+      expect(sesion.nivel, NivelRol.administrador);
+      expect((await sesion.cuentasGuardadas()).map((c) => c.usuarioId), containsAll(['c1', 'a1']));
+
+      await sesion.cambiarDeCuenta('c1');
+      expect(sesion.estado, EstadoSesion.autenticado);
+      expect(sesion.perfil?.id, 'c1');
+      expect(sesion.puede(Permiso.gestionarUsuarios), isFalse, reason: 'los permisos son los de la cuenta, no se heredan');
+
+      await sesion.cambiarDeCuenta('a1');
+      expect(sesion.nivel, NivelRol.administrador);
+    });
+
+    test('una contraseña incorrecta al agregar no cambia la cuenta actual', () async {
+      await expectLater(sesion.agregarCuenta(correo: 'admin@prueba.mx', contrasena: 'mala'), throwsA(isA<ErrorApp>()));
+      expect(sesion.perfil?.id, 'c1');
+    });
+
+    test('si la sesión guardada expiró se queda en la cuenta actual y la quita', () async {
+      await sesion.agregarCuenta(correo: 'admin@prueba.mx', contrasena: 'lavaya2026');
+      await pumpEventQueue();
+      cuentas.expiradas.add('c1');
+      await expectLater(sesion.cambiarDeCuenta('c1'), throwsA(isA<ErrorApp>()));
+      expect(sesion.perfil?.id, 'a1');
+      expect((await sesion.cuentasGuardadas()).map((c) => c.usuarioId), isNot(contains('c1')));
+    });
+
+    test('cerrar sesión quita solo la cuenta actual del teléfono', () async {
+      await sesion.agregarCuenta(correo: 'admin@prueba.mx', contrasena: 'lavaya2026');
+      await pumpEventQueue();
+      await sesion.cerrarSesion();
+      expect(sesion.estado, EstadoSesion.sinSesion);
+      expect((await sesion.cuentasGuardadas()).map((c) => c.usuarioId), ['c1']);
     });
   });
 

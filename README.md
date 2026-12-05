@@ -27,12 +27,19 @@ Las cuentas de **repartidor** y **administración** las crea el administrador de
 | Repartidor | El administrador lo da de alta en **Repartidores → Nuevo repartidor** y le comparte su correo y contraseña |
 | Administrador | Una cuenta registrada que se promueve en Supabase con `select privado.promover_a_administrador('correo');` |
 
+**Cambiar de tipo de usuario en el mismo teléfono:** en **Perfil → Cambiar de usuario** aparecen las cuentas en las que
+ya se entró (cliente, repartidor, administrador) y se cambia con un toque, sin volver a escribir la contraseña.
+Con **Agregar otra cuenta** se entra con otra sin perder la actual. No se guarda ninguna contraseña: solo la sesión
+de Supabase, cifrada en el Keystore del teléfono. Cambiar de cuenta no da permisos: cada cuenta conserva el rol que
+le asignó administración y PostgreSQL lo sigue validando. **Cerrar sesión** quita la cuenta del teléfono.
+
 ## Qué incluye
 
 | Área | Implementación |
 |---|---|
 | Autenticación | Supabase Auth (registro con confirmación por correo, inicio de sesión, recuperar y cambiar contraseña por deep link). Sesión cifrada con `flutter_secure_storage`. Registro siempre como Cliente |
 | Roles y permisos | Administrador, Empleado, **Repartidor** y Cliente, más roles personalizados que heredan un nivel. RLS en las 18 tablas, privilegios por columna, operaciones sensibles solo por funciones SQL. El repartidor solo ve sus pedidos asignados y, del cliente, solo nombre, teléfono y dirección |
+| Cambio de usuario | Botón en Perfil para pasar entre las cuentas guardadas en el teléfono (cliente, repartidor, administrador) sin contraseña, y accesos rápidos en el inicio de sesión. Solo guarda el token de sesión cifrado; los permisos siguen siendo los de cada cuenta |
 | Registro | El registro público siempre crea una cuenta de cliente; las cuentas de repartidor y administración las da de alta el administrador (nadie puede darse permisos a sí mismo) |
 | Evidencias de reparto | Al recoger y al entregar, el repartidor toma una foto (con ubicación, hora, prendas y quién recibió); sin evidencia no puede cerrar el tramo. El cliente dicta un **código de entrega** de 4 dígitos que solo él ve |
 | Recolección a domicilio | Fecha y hora de recolección (un solo dato), notas para el repartidor, precio estimado copiado al solicitar y precio final tras revisar la ropa, estados "Recolección en curso" y "En camino" |

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../datos/repositorios/auth_y_perfiles_supabase.dart';
+import '../../datos/repositorios/cuentas_supabase.dart';
 import '../../datos/repositorios/otros_supabase.dart';
 import '../../datos/repositorios/pedidos_supabase.dart';
 import '../../dominio/repositorios/repositorios.dart';
@@ -16,6 +17,9 @@ import '../../servicios/servicio_push.dart';
 final supabaseProvider = Provider<SupabaseClient>((ref) => Supabase.instance.client);
 
 final authRepoProvider = Provider<AuthRepositorio>((ref) => AuthRepositorioSupabase(ref.watch(supabaseProvider)));
+/// Cuentas guardadas para cambiar de usuario (null en pruebas).
+final cuentasRepoProvider =
+    Provider<CuentasRepositorio?>((ref) => CuentasRepositorioSupabase(ref.watch(supabaseProvider)));
 final perfilesRepoProvider =
     Provider<PerfilesRepositorio>((ref) => PerfilesRepositorioSupabase(ref.watch(supabaseProvider)));
 final rolesRepoProvider = Provider<RolesRepositorio>((ref) => RolesRepositorioSupabase(ref.watch(supabaseProvider)));

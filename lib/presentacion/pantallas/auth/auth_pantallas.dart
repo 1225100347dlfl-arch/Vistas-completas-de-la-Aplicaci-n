@@ -7,6 +7,7 @@ import '../../../core/aviso_privacidad.dart';
 import '../../../core/errores.dart';
 import '../../../core/tema/tema.dart';
 import '../../../core/validadores.dart';
+import '../../componentes/cambiar_usuario.dart' show CuentasRapidas;
 import '../../componentes/componentes.dart';
 import '../../proveedores/base.dart';
 import '../../proveedores/sesion.dart';
@@ -228,6 +229,7 @@ class _LoginPantallaState extends ConsumerState<LoginPantalla> {
         child: AutofillGroup(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _MensajeError(_error),
+            const CuentasRapidas(),
             TextFormField(
               key: const Key('login_correo'),
               controller: _correo,
