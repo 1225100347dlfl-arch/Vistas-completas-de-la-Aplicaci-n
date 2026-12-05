@@ -120,15 +120,24 @@ supabase/
 └── tests/           pruebas SQL de RLS y reglas de negocio
 test/                pruebas unitarias y de widgets (repositorios en memoria)
 integration_test/    flujo completo contra un proyecto Supabase de pruebas
+docs/                guías (instalación, publicación, distribución), política de privacidad y notas de versión
+└── screenshots/     capturas de la versión 2.1.0 que se muestran en este README
+android/             configuración de Android: identificador io.lavaya.app, ícono, splash y firma
+env/                 plantillas de configuración (los archivos reales no se suben al repositorio)
 ```
 
 Estado: **Riverpod** · Navegación: **GoRouter** · Backend: **supabase_flutter 2.x**.
 
 ## Documentación del código (dartdoc)
 
-Las clases, funciones y proveedores públicos de `lib/` están documentados con comentarios `///` en formato
-dartdoc: qué hacen, sus parámetros entre corchetes (`[actual]`) y ejemplos de uso. Para generar la documentación
-HTML ejecuta `dart doc` en la raíz; el resultado queda en `doc/api/`.
+**Todo el código público de `lib/` está documentado** con comentarios `///` en formato dartdoc: clases,
+constructores, campos, getters, métodos, valores de enum y proveedores. Cada comentario explica qué hace el
+elemento, nombra sus parámetros entre corchetes (`[actual]`) y, en las funciones clave, incluye ejemplos de uso.
+
+- La regla `public_member_api_docs` está activa en `analysis_options.yaml`, así que `flutter analyze` avisa si
+  algo público queda sin documentar. Hoy marca **0** pendientes.
+- Para generar la documentación en HTML ejecuta `dart doc` en la raíz del proyecto; el resultado queda en
+  `doc/api/index.html` (esa carpeta no se sube al repositorio).
 
 **Ejemplo 1: regla de evidencias** (`lib/dominio/entidades/evidencia.dart`)
 
